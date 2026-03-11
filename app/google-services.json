@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "677377628583",
+    "project_id": "movie-review-app-7449e",
+    "storage_bucket": "movie-review-app-7449e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:677377628583:android:674ab97711f682d8aabe82",
+        "android_client_info": {
+          "package_name": "com.droidmaster.moviereviewapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "677377628583-oktp3kvgco1b4rgaooamrt7kk3d5u3rd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.droidmaster.moviereviewapp",
+            "certificate_hash": "16d3383edd51a3446d17b9ab35b16c5380385279"
+          }
+        },
+        {
+          "client_id": "677377628583-qrcklmoc25qf8s80fd0bq3muentb2slh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAaNRVpwXPc5o_PxtH9XWY-2cZIvKzgJvA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "677377628583-qrcklmoc25qf8s80fd0bq3muentb2slh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

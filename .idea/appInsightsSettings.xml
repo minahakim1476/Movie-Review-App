@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.droidmaster.moviereviewapp" />
+                  <option name="mobileSdkAppId" value="1:677377628583:android:674ab97711f682d8aabe82" />
+                  <option name="projectId" value="movie-review-app-7449e" />
+                  <option name="projectNumber" value="677377628583" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
