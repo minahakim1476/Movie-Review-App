@@ -1,10 +1,11 @@
 package com.droidmaster.moviereviewapp.data.dto
 
-import com.example.tmdbteset.RecommendationModel
+import com.droidmaster.moviereviewapp.data.components.RecommendationModel
+
 
 data class MovieRecommendationsDto(
-    val page: Int,
-    val recommendations: List<RecommendationModel>,
-    val total_pages: Int,
-    val total_results: Int
+    val results: List<RecommendationModel> = emptyList(),  // ← 'results' not 'recommendations'
+    val page: Int = 0,
+    val total_pages: Int = 0,
+    val total_results: Int = 0
 )

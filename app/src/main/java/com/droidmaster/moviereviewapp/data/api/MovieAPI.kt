@@ -1,11 +1,13 @@
 package com.droidmaster.moviereviewapp.data.api
 
+import com.droidmaster.moviereviewapp.data.dto.MovieDetailsDto
 import com.droidmaster.moviereviewapp.data.dto.MovieImagesDto
 import com.droidmaster.moviereviewapp.data.dto.MovieListDto
 import com.droidmaster.moviereviewapp.data.dto.MovieRecommendationsDto
 import com.droidmaster.moviereviewapp.data.dto.MovieReviewDto
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface MovieAPI {
     @GET("movie/now_playing")
@@ -28,4 +30,13 @@ interface MovieAPI {
 
     @GET("movie/{movie_id}/recommendations")
     suspend fun getMovieRecommendations(@Path("movie_id") movieId: Int): MovieRecommendationsDto
+
+    @GET("movie/{movie_id}")
+    suspend fun getMovieDetails(@Path("movie_id") movieId: Int): MovieDetailsDto
+
+    @GET("search/movie")
+    suspend fun searchMovies(@Query("query") query: String): MovieListDto
+
+    @GET("discover/movie")
+    suspend fun getMoviesByGenre(@Query("with_genres") genreId: Int): MovieListDto
 }

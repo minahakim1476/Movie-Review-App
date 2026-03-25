@@ -1,8 +1,8 @@
-package com.example.tmdbteset
+package com.droidmaster.moviereviewapp.data.components
 
 data class AuthorDetails(
-    val avatar_path: String,
-    val name: String,
-    val rating: Int,
-    val username: String
+    val avatar_path: String? = null,
+    val name: String? ,
+    val rating: Double? = null,
+    val username: String? = null
 )

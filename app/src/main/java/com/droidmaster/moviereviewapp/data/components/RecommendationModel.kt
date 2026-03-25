@@ -1,19 +1,20 @@
-package com.example.tmdbteset
+package com.droidmaster.moviereviewapp.data.components
 
+// ✅ Make all RecommendationModel fields nullable/defaulted
 data class RecommendationModel(
-    val adult: Boolean,
-    val backdrop_path: String,
-    val genre_ids: List<Int>,
-    val id: Int,
-    val media_type: String,
-    val original_language: String,
-    val original_title: String,
-    val overview: String,
-    val popularity: Double,
-    val poster_path: String,
-    val release_date: String,
-    val title: String,
-    val video: Boolean,
-    val vote_average: Double,
-    val vote_count: Int
+    val adult: Boolean = false,
+    val backdrop_path: String? = null,
+    val genre_ids: List<Int> = emptyList(),
+    val id: Int = 0,
+    val media_type: String? = null,
+    val original_language: String? = null,
+    val original_title: String? = null,
+    val overview: String? = null,
+    val popularity: Double = 0.0,
+    val poster_path: String? = null,
+    val release_date: String? = null,
+    val title: String = "",
+    val video: Boolean = false,
+    val vote_average: Double = 0.0,
+    val vote_count: Int = 0
 )

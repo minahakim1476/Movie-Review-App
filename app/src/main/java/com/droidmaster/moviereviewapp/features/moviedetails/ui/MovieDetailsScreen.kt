@@ -1,2 +1,340 @@
 package com.droidmaster.moviereviewapp.features.moviedetails.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import coil3.compose.AsyncImage
+import com.droidmaster.moviereviewapp.core.network.utils.Resource
+import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.RecommendationCard
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.ReviewCard
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.SectionLabel
+import com.droidmaster.moviereviewapp.ui.theme.AccentRed
+import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
+import com.droidmaster.moviereviewapp.ui.theme.CardDark
+import com.droidmaster.moviereviewapp.ui.theme.StarGold
+import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
+import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
+
+
+@Composable
+fun MovieDetailsScreen(
+    movieId: Int,
+    viewModel: MovieDetailsViewModel,
+    navController: NavController
+) {
+    val uiState = viewModel.uiState.collectAsState().value
+    var isWishlisted by remember { mutableStateOf(false) }
+
+    LaunchedEffect(movieId) { viewModel.loadMovie(movieId) }
+
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(BackgroundDark)
+    ) {
+
+        // ── Hero + Poster ─────────────────────────────────────────
+        item {
+            Box(modifier = Modifier.fillMaxWidth().height(420.dp)) {
+
+                val backdropPath = (uiState.images as? Resource.Success)?.data?.firstOrNull()?.file_path
+                AsyncImage(
+                    model = "https://image.tmdb.org/t/p/w780$backdropPath",
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0x44000000),
+                                    Color(0xBB0A0A0F),
+                                    BackgroundDark
+                                )
+                            )
+                        )
+                )
+
+                // Top bar
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 48.dp)
+                        .align(Alignment.TopStart),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = { navController.popBackStack() },
+                        modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape)
+                    ) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = null, tint = TextPrimary)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        IconButton(
+                            onClick = { isWishlisted = !isWishlisted },
+                            modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape)
+                        ) {
+                            Icon(
+                                imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = null,
+                                tint = if (isWishlisted) AccentRed else TextPrimary
+                            )
+                        }
+                        IconButton(
+                            onClick = {},
+                            modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape)
+                        ) {
+                            Icon(Icons.Default.Share, contentDescription = null, tint = TextPrimary)
+                        }
+                    }
+                }
+
+                // Poster + title at bottom of hero
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    val posterPath = (uiState.movie as? Resource.Success)?.data?.poster_path
+                    AsyncImage(
+                        model = "https://image.tmdb.org/t/p/w342$posterPath",
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .width(95.dp)
+                            .height(140.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    val movie = (uiState.movie as? Resource.Success)?.data
+                    Column(modifier = Modifier.padding(bottom = 4.dp)) {
+                        Text(
+                            text = movie?.title?.uppercase() ?: "",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Black,
+                            color = TextPrimary,
+                            lineHeight = 26.sp,
+                            letterSpacing = 0.5.sp
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Star, contentDescription = null, tint = StarGold, modifier = Modifier.size(13.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text(
+                                    text = String.format("%.1f", movie?.vote_average ?: 0f),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = StarGold
+                                )
+                            }
+                            Text(
+                                text = movie?.release_date?.take(4) ?: "",
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                            Surface(shape = RoundedCornerShape(4.dp), color = AccentRed) {
+                                Text(
+                                    text = movie?.original_language?.uppercase() ?: "",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Rate Now ──────────────────────────────────────────────
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = {},
+                    modifier = Modifier.weight(1f).height(48.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(Icons.Default.RateReview, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Rate Now", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                }
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(CardDark, RoundedCornerShape(14.dp))
+                ) {
+                    Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = TextPrimary)
+                }
+            }
+        }
+
+        // ── Genre chips ───────────────────────────────────────────
+        item {
+            val movie = (uiState.movie as? Resource.Success)?.data
+            if (!movie?.genres.isNullOrEmpty()) {
+                val genreNames = mapOf(
+                    28 to "Action", 12 to "Adventure", 16 to "Animation",
+                    35 to "Comedy", 80 to "Crime", 99 to "Documentary",
+                    18 to "Drama", 10751 to "Family", 14 to "Fantasy",
+                    36 to "History", 27 to "Horror", 10402 to "Music",
+                    9648 to "Mystery", 10749 to "Romance", 878 to "Sci-Fi",
+                    10770 to "TV Movie", 53 to "Thriller", 10752 to "War",
+                    37 to "Western"
+                )
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    modifier = Modifier.padding(vertical = 8.dp)
+                ) {
+                    items(movie!!.genres) { genre ->
+                        Surface(shape = RoundedCornerShape(20.dp), color = CardDark) {
+                            Text(
+                                text = genreNames[genre.id] ?: genre.name,
+                                fontSize = 12.sp,
+                                color = TextPrimary,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Synopsis ──────────────────────────────────────────────
+        item {
+            val movie = (uiState.movie as? Resource.Success)?.data
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                SectionLabel("SYNOPSIS")
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = movie?.overview ?: "",
+                    fontSize = 14.sp,
+                    color = TextSecondary,
+                    lineHeight = 22.sp
+                )
+            }
+        }
+
+        // ── Images ────────────────────────────────────────────────
+        item {
+            val imgs = (uiState.images as? Resource.Success)?.data
+            if (!imgs.isNullOrEmpty()) {
+                Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    SectionLabel("IMAGES", modifier = Modifier.padding(horizontal = 20.dp))
+                    Spacer(Modifier.height(10.dp))
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp)
+                    ) {
+                        items(imgs.take(8)) { backdrop ->
+                            AsyncImage(
+                                model = "https://image.tmdb.org/t/p/w500${backdrop.file_path}",
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .width(220.dp)
+                                    .height(124.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Recommendations ───────────────────────────────────────
+        val recs = (uiState.recommendations as? Resource.Success)?.data?.results
+        if (!recs.isNullOrEmpty()) {
+            item {
+                Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    SectionLabel("MORE LIKE THIS", modifier = Modifier.padding(horizontal = 20.dp))
+                    Spacer(Modifier.height(10.dp))
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp)
+                    ) {
+                        items(recs) { rec ->
+                            RecommendationCard(rec)
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Reviews header ────────────────────────────────────────
+        val reviews = (uiState.reviews as? Resource.Success)?.data?.results
+        if (!reviews.isNullOrEmpty()) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SectionLabel("REVIEWS")
+                    Text("See All", fontSize = 12.sp, color = AccentRed, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            items(reviews.take(3)) { review ->
+                ReviewCard(review)   // ← now ReviewCard takes ReviewDto
+            }
+        }
+
+        item { Spacer(Modifier.height(80.dp)) }
+    }
+}
+
+
+// ── Avatar URL helper ─────────────────────────────────────────────
+fun formatAvatarUrl(path: String?): String? {
+    if (path == null) return null
+    return if (path.startsWith("/https://") || path.startsWith("/http://")) {
+        path.removePrefix("/")
+    } else {
+        "https://image.tmdb.org/t/p/w185$path"
+    }
+}

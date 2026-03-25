@@ -4,46 +4,24 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BottomSheetScaffold
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.ViewModelProvider
+import com.droidmaster.moviereviewapp.features.home.HomeViewModel
+import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
+import com.droidmaster.moviereviewapp.navigation.AppNavigation
 import com.droidmaster.moviereviewapp.ui.theme.MovieReviewAppTheme
 
 class MainActivity : ComponentActivity() {
+    private lateinit var homeViewModel : HomeViewModel
+    private lateinit var movieDetailsViewModel: MovieDetailsViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
+        movieDetailsViewModel = ViewModelProvider(this)[MovieDetailsViewModel::class.java]
         enableEdgeToEdge()
         setContent {
             MovieReviewAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                AppNavigation(homeViewModel , movieDetailsViewModel)
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MovieReviewAppTheme {
-        Greeting("Android")
     }
 }
