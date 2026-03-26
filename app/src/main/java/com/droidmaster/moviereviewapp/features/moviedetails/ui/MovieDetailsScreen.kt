@@ -1,6 +1,7 @@
 package com.droidmaster.moviereviewapp.features.moviedetails.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -32,6 +33,7 @@ import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewMode
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.RecommendationCard
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.ReviewCard
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.SectionLabel
+import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
 import com.droidmaster.moviereviewapp.ui.theme.CardDark
@@ -190,7 +192,7 @@ fun MovieDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
-                    onClick = {},
+                    onClick = { navController.navigate(Routes.WriteReviewScreen(movieId)) },
                     modifier = Modifier.weight(1f).height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
                     shape = RoundedCornerShape(14.dp)
@@ -200,12 +202,16 @@ fun MovieDetailsScreen(
                     Text("Rate Now", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
                 IconButton(
-                    onClick = {},
+                    onClick = { isWishlisted = !isWishlisted },
                     modifier = Modifier
                         .size(48.dp)
                         .background(CardDark, RoundedCornerShape(14.dp))
                 ) {
-                    Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = TextPrimary)
+                    Icon(
+                        imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = null,
+                        tint = if (isWishlisted) AccentRed else TextPrimary
+                    )
                 }
             }
         }
@@ -316,11 +322,17 @@ fun MovieDetailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     SectionLabel("REVIEWS")
-                    Text("See All", fontSize = 12.sp, color = AccentRed, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = "See All",
+                        fontSize = 12.sp,
+                        color = AccentRed,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable { navController.navigate(Routes.ReviewsScreen(movieId)) }
+                    )
                 }
             }
             items(reviews.take(3)) { review ->
-                ReviewCard(review)   // ← now ReviewCard takes ReviewDto
+                ReviewCard(review)
             }
         }
 

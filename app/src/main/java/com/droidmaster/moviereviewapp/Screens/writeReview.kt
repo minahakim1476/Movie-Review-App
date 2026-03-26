@@ -1,11 +1,10 @@
 package com.droidmaster.moviereviewapp.Screens
 
-
-
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,22 +34,50 @@ private val TextSecondary = Color(0xFF9E9E9E)
 private val LabelColor    = Color(0xFF7A7A8A)
 private val BtnDisabled   = Color(0xFF1E1E26)
 
+// Hoisted to avoid repeated object allocation on every recomposition
+private val PosterGradient = Brush.linearGradient(
+    listOf(Color(0xFF0D1B2A), Color(0xFF1A0A0A))
+)
+
 private const val MAX_CHARS = 500
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 @Composable
 fun WriteReviewScreen(
-    movieTitle: String    = "MIDNIGHT DETECTIVE",
-    movieYear: String     = "2024",
-    movieRuntime: String  = "2h 35m",
-    onBack: () -> Unit    = {},
+    movieTitle: String   = "MIDNIGHT DETECTIVE",
+    movieYear: String    = "2024",
+    movieRuntime: String = "2h 35m",
+    onBack: () -> Unit   = {},
     onSubmit: (rating: Int, review: String) -> Unit = { _, _ -> }
 ) {
-    var selectedRating  by remember { mutableStateOf(0) }
-    var hoveredStar     by remember { mutableStateOf(0) }
-    var reviewText      by remember { mutableStateOf("") }
-    val charCount        = reviewText.length
-    val canSubmit        = selectedRating > 0 && reviewText.isNotBlank()
+    var selectedRating by remember { mutableStateOf(0) }
+    var hoveredStar    by remember { mutableStateOf(0) }
+    var reviewText     by remember { mutableStateOf("") }
+
+    // Only recomputes when selectedRating or reviewText actually change
+    val canSubmit by remember {
+        derivedStateOf { selectedRating > 0 && reviewText.isNotBlank() }
+    }
+
+    val charCount     = reviewText.length
+    val charCountText = remember(charCount) { "$charCount/$MAX_CHARS" }
+    val movieMeta     = remember(movieYear, movieRuntime) { "$movieYear · $movieRuntime" }
+
+    // Stable lambda references to avoid recomposing callers
+    val stableOnBack   = remember { onBack }
+    val stableOnSubmit = remember { onSubmit }
+
+    // Stable TextField colors — all inputs are top-level constants so this
+    // object never triggers unnecessary recompositions
+    val textFieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor    = BgField,
+        unfocusedContainerColor  = BgField,
+        focusedBorderColor       = AccentRed,
+        unfocusedBorderColor     = Color.Transparent,
+        cursorColor              = AccentRed,
+        focusedTextColor         = TextPrimary,
+        unfocusedTextColor       = TextPrimary
+    )
 
     Column(
         modifier = Modifier
@@ -65,7 +92,7 @@ fun WriteReviewScreen(
                 .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = stableOnBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
             }
             Text(
@@ -95,19 +122,19 @@ fun WriteReviewScreen(
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Poster placeholder — replace with AsyncImage
                 Box(
                     modifier = Modifier
                         .size(width = 52.dp, height = 68.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFF0D1B2A), Color(0xFF1A0A0A))
-                            )
-                        ),
+                        .background(PosterGradient),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Movie, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(24.dp))
+                    Icon(
+                        Icons.Default.Movie,
+                        contentDescription = null,
+                        tint = TextSecondary,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
@@ -120,7 +147,7 @@ fun WriteReviewScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "$movieYear · $movieRuntime",
+                        text = movieMeta,
                         color = TextSecondary,
                         fontSize = 12.sp
                     )
@@ -144,41 +171,24 @@ fun WriteReviewScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 (1..10).forEach { star ->
-                    val isActive  = star <= (if (hoveredStar > 0) hoveredStar else selectedRating)
-                    val starColor by animateColorAsState(
-                        targetValue = if (isActive) StarActive else StarInactive,
-                        label = "starColor"
-                    )
-                    val scale by animateFloatAsState(
-                        targetValue = if (isActive) 1.2f else 1f,
-                        animationSpec = spring(),
-                        label = "starScale"
-                    )
-                    Icon(
-                        imageVector = if (isActive) Icons.Filled.Star else Icons.Outlined.Star,
-                        contentDescription = "$star stars",
-                        tint = starColor,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .scale(scale)
-                            .clickable(
-                                indication = null,
-                                interactionSource = remember {
-                                    androidx.compose.foundation.interaction.MutableInteractionSource()
-                                }
-                            ) {
-                                selectedRating = star
-                                hoveredStar = 0
-                            }
+                    StarIcon(
+                        star = star,
+                        selectedRating = selectedRating,
+                        hoveredStar = hoveredStar,
+                        onStarClick = {
+                            selectedRating = star
+                            hoveredStar = 0
+                        }
                     )
                 }
             }
 
-            // Rating label
+            // Only recomputes ratingLabel when selectedRating changes
             if (selectedRating > 0) {
+                val label = remember(selectedRating) { ratingLabel(selectedRating) }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = ratingLabel(selectedRating),
+                    text = label,
                     color = StarActive,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
@@ -211,22 +221,14 @@ fun WriteReviewScreen(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 140.dp),
                 shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor   = BgField,
-                    unfocusedContainerColor = BgField,
-                    focusedBorderColor      = AccentRed,
-                    unfocusedBorderColor    = Color.Transparent,
-                    cursorColor             = AccentRed,
-                    focusedTextColor        = TextPrimary,
-                    unfocusedTextColor      = TextPrimary
-                ),
+                colors = textFieldColors,
                 singleLine = false,
                 minLines   = 5
             )
 
             // Character counter
             Text(
-                text = "$charCount/$MAX_CHARS",
+                text = charCountText,
                 color = if (charCount >= MAX_CHARS) AccentRed else TextSecondary,
                 fontSize = 11.sp,
                 modifier = Modifier
@@ -247,16 +249,16 @@ fun WriteReviewScreen(
                 .navigationBarsPadding()
         ) {
             Button(
-                onClick = { if (canSubmit) onSubmit(selectedRating, reviewText) },
+                onClick = { if (canSubmit) stableOnSubmit(selectedRating, reviewText) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
                 enabled = canSubmit,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor  = AccentRed,
+                    containerColor         = AccentRed,
                     disabledContainerColor = BtnDisabled,
-                    contentColor    = TextPrimary,
+                    contentColor           = TextPrimary,
                     disabledContentColor   = TextSecondary
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
@@ -271,15 +273,51 @@ fun WriteReviewScreen(
     }
 }
 
+// ─── Star Icon ────────────────────────────────────────────────────────────────
+@Composable
+private fun StarIcon(
+    star: Int,
+    selectedRating: Int,
+    hoveredStar: Int,
+    onStarClick: () -> Unit
+) {
+    val isActive = star <= (if (hoveredStar > 0) hoveredStar else selectedRating)
+
+    val starColor by animateColorAsState(
+        targetValue    = if (isActive) StarActive else StarInactive,
+        label          = "starColor"
+    )
+    val scale by animateFloatAsState(
+        targetValue    = if (isActive) 1.2f else 1f,
+        animationSpec  = spring(),
+        label          = "starScale"
+    )
+
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Icon(
+        imageVector    = if (isActive) Icons.Filled.Star else Icons.Outlined.Star,
+        contentDescription = "$star stars",
+        tint           = starColor,
+        modifier       = Modifier
+            .size(28.dp)
+            .scale(scale)
+            .clickable(
+                indication        = null,
+                interactionSource = interactionSource
+            ) { onStarClick() }
+    )
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 private fun ratingLabel(rating: Int): String = when (rating) {
-    1, 2  -> "Terrible 😞"
-    3, 4  -> "Below Average"
-    5, 6  -> "Average 🙂"
-    7, 8  -> "Good 👍"
-    9     -> "Great! ⭐"
-    10    -> "Masterpiece! 🏆"
-    else  -> ""
+    1, 2 -> "Terrible 😞"
+    3, 4 -> "Below Average"
+    5, 6 -> "Average 🙂"
+    7, 8 -> "Good 👍"
+    9    -> "Great! ⭐"
+    10   -> "Masterpiece! 🏆"
+    else -> ""
 }
 
 // ─── Preview ──────────────────────────────────────────────────────────────────

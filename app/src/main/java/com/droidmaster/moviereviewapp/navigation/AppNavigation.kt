@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.auth.ui.LoginScreen
 import com.droidmaster.moviereviewapp.features.auth.ui.SignUpScreen
 import com.droidmaster.moviereviewapp.features.favourite.ui.FavouriteScreen
@@ -12,57 +13,124 @@ import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.home.ui.HomeScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.MovieDetailsScreen
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.ReviewsScreen
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.WriteReviewScreen
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen1
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen2
+import com.droidmaster.moviereviewapp.features.onboarding.SplashScreen
+import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
+import com.droidmaster.moviereviewapp.features.profile.ui.EditProfileScreen
 import com.droidmaster.moviereviewapp.features.profile.ui.ProfileScreen
 import com.droidmaster.moviereviewapp.features.search.ui.SearchScreen
 
 @Composable
 fun AppNavigation(
     homeViewModel: HomeViewModel,
-    movieDetailsViewModel: MovieDetailsViewModel
+    movieDetailsViewModel: MovieDetailsViewModel,
+    authViewModel: AuthViewModel,
+    profileViewModel: ProfileViewModel
 ) {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = Routes.HomeScreen
+        startDestination = Routes.SplashScreen
     ) {
+        composable<Routes.SplashScreen> {
+            SplashScreen(
+                onNavigateToNext = {
+                    navController.navigate(Routes.onBoardingScreen1) {
+                        popUpTo(Routes.SplashScreen) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable<Routes.onBoardingScreen1> {
-            OnBoardingScreen1()
+            OnBoardingScreen1(navController = navController)
         }
 
         composable<Routes.onBoardingScreen2> {
-            OnBoardingScreen2()
+            OnBoardingScreen2(navController = navController)
         }
 
         composable<Routes.LoginScreen> {
-            LoginScreen()
+            LoginScreen(
+                viewModel = authViewModel,
+                onSuccess = {
+                    navController.navigate(Routes.HomeScreen) {
+                        popUpTo(Routes.LoginScreen) { inclusive = true }
+                    }
+                },
+                onSignUp = {
+                    navController.navigate(Routes.SignUpScreen)
+                }
+            )
         }
 
         composable<Routes.SignUpScreen> {
-            SignUpScreen()
+            SignUpScreen(
+                viewModel = authViewModel,
+                onSuccess = {
+                    navController.navigate(Routes.HomeScreen) {
+                        popUpTo(Routes.SignUpScreen) { inclusive = true }
+                    }
+                },
+                onSignIn = {
+                    navController.navigate(Routes.LoginScreen) {
+                        popUpTo(Routes.SignUpScreen) { inclusive = true }
+                    }
+                }
+            )
         }
 
         composable<Routes.HomeScreen> {
-            HomeScreen(homeViewModel , navController)
+            HomeScreen(homeViewModel, navController)
         }
 
-        composable<Routes.SearchScreen> {
-            SearchScreen()
-        }
+//        composable<Routes.SearchScreen> {
+//            SearchScreen()
+//        }
 
         composable<Routes.FavouriteScreen> {
             FavouriteScreen()
         }
 
         composable<Routes.ProfileScreen> {
-            ProfileScreen()
+            ProfileScreen(
+                viewModel = profileViewModel,
+                navController = navController
+            )
+        }
+
+        composable<Routes.EditProfileScreen> {
+            EditProfileScreen(
+                viewModel = profileViewModel,
+                navController = navController
+            )
         }
 
         composable<Routes.MovieDetailsScreen> { backStackEntry ->
             val route = backStackEntry.toRoute<Routes.MovieDetailsScreen>()
             MovieDetailsScreen(
                 movieId = route.id,
+                viewModel = movieDetailsViewModel,
+                navController = navController
+            )
+        }
+
+        composable<Routes.ReviewsScreen> { backStackEntry ->
+            val route = backStackEntry.toRoute<Routes.ReviewsScreen>()
+            ReviewsScreen(
+                movieId = route.movieId,
+                viewModel = movieDetailsViewModel,
+                navController = navController
+            )
+        }
+
+        composable<Routes.WriteReviewScreen> { backStackEntry ->
+            val route = backStackEntry.toRoute<Routes.WriteReviewScreen>()
+            WriteReviewScreen(
+                movieId = route.movieId,
                 viewModel = movieDetailsViewModel,
                 navController = navController
             )

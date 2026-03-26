@@ -3,6 +3,7 @@ package com.droidmaster.moviereviewapp.Screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -62,27 +64,93 @@ private val DividerColor      = Color(0xFF2C2C2C)
 private val SocialButtonColor = Color(0xFF1E1E1E)
 private val IconBgColor       = Color(0xFFE53935)
 
+// Hoisted stable objects — allocated once, never recreated on recomposition
+private val FieldShape        = RoundedCornerShape(12.dp)
+private val ButtonShape       = RoundedCornerShape(12.dp)
+private val SocialButtonBorder = BorderStroke(1.dp, DividerColor)
+
+// Hoisted stable KeyboardOptions — immutable, safe to share
+private val EmailKeyboardOptions = KeyboardOptions(
+    keyboardType = KeyboardType.Email,
+    imeAction    = ImeAction.Next
+)
+private val PasswordKeyboardOptions = KeyboardOptions(
+    keyboardType = KeyboardType.Password,
+    imeAction    = ImeAction.Done
+)
+
+// Hoisted stable PasswordVisualTransformation — allocating once is enough
+private val StablePasswordTransformation = PasswordVisualTransformation()
+
 // ─── Screen ──────────────────────────────────────────────────────────────────
 @Composable
 fun LoginScreen(
     onSignIn: (email: String, password: String) -> Unit = { _, _ -> },
     onGoogleSignIn: () -> Unit = {},
-    onAppleSignIn: () -> Unit = {},
-    onXSignIn: () -> Unit = {},
-    onSignUp: () -> Unit = {}
+    onAppleSignIn: () -> Unit  = {},
+    onXSignIn: () -> Unit      = {},
+    onSignUp: () -> Unit       = {}
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    var email           by remember { mutableStateOf("") }
+    var password        by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
+
     val focusManager = LocalFocusManager.current
+
+    // Stable lambda references — prevent recomposition of all click consumers
+    val stableOnSignIn      = remember { onSignIn }
+    val stableOnGoogleSignIn = remember { onGoogleSignIn }
+    val stableOnAppleSignIn  = remember { onAppleSignIn }
+    val stableOnXSignIn      = remember { onXSignIn }
+    val stableOnSignUp       = remember { onSignUp }
+
+    // Stable interaction source for the background dismiss tap
+    val bgInteractionSource = remember { MutableInteractionSource() }
+
+    // Stable TextField colors — all args are top-level constants,
+    // so Compose won't trigger recomposition when inputs are unchanged
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor   = SurfaceColor,
+        unfocusedContainerColor = SurfaceColor,
+        focusedBorderColor      = PrimaryRed,
+        unfocusedBorderColor    = Color.Transparent,
+        cursorColor             = PrimaryRed,
+        focusedTextColor        = TextPrimary,
+        unfocusedTextColor      = TextPrimary
+    )
+
+    // Derived once — avoids repeated VisualTransformation allocation per frame
+    val passwordTransformation = remember(passwordVisible) {
+        if (passwordVisible) VisualTransformation.None else StablePasswordTransformation
+    }
+
+    // Derived once — avoids repeated icon lookup per frame
+    val passwordIcon = remember(passwordVisible) {
+        if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
+    }
+    val passwordIconDesc = remember(passwordVisible) {
+        if (passwordVisible) "Hide password" else "Show password"
+    }
+
+    // Stable keyboard actions using remembered focusManager reference
+    val emailKeyboardActions = remember(focusManager) {
+        KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) })
+    }
+    val passwordKeyboardActions = remember(focusManager, stableOnSignIn) {
+        KeyboardActions(onDone = {
+            focusManager.clearFocus()
+            stableOnSignIn(email, password)
+        })
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundColor)
-            .clickable(indication = null, interactionSource = remember {
-                androidx.compose.foundation.interaction.MutableInteractionSource()
-            }) { focusManager.clearFocus() }
+            .clickable(
+                indication        = null,
+                interactionSource = bgInteractionSource
+            ) { focusManager.clearFocus() }
     ) {
         Column(
             modifier = Modifier
@@ -101,12 +169,7 @@ fun LoginScreen(
                     .background(IconBgColor),
                 contentAlignment = Alignment.Center
             ) {
-                // Replace with your actual icon resource
-                // Icon(painter = painterResource(R.drawable.ic_film), ...)
-                Text(
-                    text = "🎬",
-                    fontSize = 28.sp
-                )
+                Text(text = "🎬", fontSize = 28.sp)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -146,25 +209,12 @@ fun LoginScreen(
                     placeholder = {
                         Text("your@email.com", color = TextSecondary, fontSize = 14.sp)
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor   = SurfaceColor,
-                        unfocusedContainerColor = SurfaceColor,
-                        focusedBorderColor      = PrimaryRed,
-                        unfocusedBorderColor    = Color.Transparent,
-                        cursorColor             = PrimaryRed,
-                        focusedTextColor        = TextPrimary,
-                        unfocusedTextColor      = TextPrimary
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Email,
-                        imeAction    = ImeAction.Next
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                    )
+                    modifier        = Modifier.fillMaxWidth(),
+                    shape           = FieldShape,
+                    colors          = fieldColors,
+                    singleLine      = true,
+                    keyboardOptions = EmailKeyboardOptions,
+                    keyboardActions = emailKeyboardActions
                 )
             }
 
@@ -186,43 +236,22 @@ fun LoginScreen(
                     placeholder = {
                         Text("••••••••", color = TextSecondary, fontSize = 14.sp)
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    visualTransformation = if (passwordVisible)
-                        VisualTransformation.None else PasswordVisualTransformation(),
+                    modifier             = Modifier.fillMaxWidth(),
+                    shape                = FieldShape,
+                    visualTransformation = passwordTransformation,
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
-                                imageVector = if (passwordVisible)
-                                    androidx.compose.material.icons.Icons.Filled.Visibility
-                                else
-                                    androidx.compose.material.icons.Icons.Filled.VisibilityOff,
-                                contentDescription = if (passwordVisible)
-                                    "Hide password" else "Show password",
-                                tint = TextSecondary
+                                imageVector        = passwordIcon,
+                                contentDescription = passwordIconDesc,
+                                tint               = TextSecondary
                             )
                         }
                     },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor   = SurfaceColor,
-                        unfocusedContainerColor = SurfaceColor,
-                        focusedBorderColor      = PrimaryRed,
-                        unfocusedBorderColor    = Color.Transparent,
-                        cursorColor             = PrimaryRed,
-                        focusedTextColor        = TextPrimary,
-                        unfocusedTextColor      = TextPrimary
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Password,
-                        imeAction    = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            focusManager.clearFocus()
-                            onSignIn(email, password)
-                        }
-                    )
+                    colors          = fieldColors,
+                    singleLine      = true,
+                    keyboardOptions = PasswordKeyboardOptions,
+                    keyboardActions = passwordKeyboardActions
                 )
             }
 
@@ -230,11 +259,11 @@ fun LoginScreen(
 
             // ── Sign In Button ────────────────────────────────────────────
             Button(
-                onClick = { onSignIn(email, password) },
+                onClick = { stableOnSignIn(email, password) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
+                shape  = ButtonShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = PrimaryRed,
                     contentColor   = TextPrimary
@@ -251,26 +280,14 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // ── Divider: or continue with ─────────────────────────────────
+            // ── Divider ───────────────────────────────────────────────────
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Divider(
-                    modifier = Modifier.weight(1f),
-                    color = DividerColor,
-                    thickness = 1.dp
-                )
-                Text(
-                    text = "  or continue with  ",
-                    color = TextSecondary,
-                    fontSize = 12.sp
-                )
-                Divider(
-                    modifier = Modifier.weight(1f),
-                    color = DividerColor,
-                    thickness = 1.dp
-                )
+                Divider(modifier = Modifier.weight(1f), color = DividerColor, thickness = 1.dp)
+                Text(text = "  or continue with  ", color = TextSecondary, fontSize = 12.sp)
+                Divider(modifier = Modifier.weight(1f), color = DividerColor, thickness = 1.dp)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -280,9 +297,9 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                SocialButton(label = "Google", modifier = Modifier.weight(1f), onClick = onGoogleSignIn)
-                SocialButton(label = "Apple",  modifier = Modifier.weight(1f), onClick = onAppleSignIn)
-                SocialButton(label = "X",      modifier = Modifier.weight(1f), onClick = onXSignIn)
+                SocialButton(label = "Google", modifier = Modifier.weight(1f), onClick = stableOnGoogleSignIn)
+                SocialButton(label = "Apple",  modifier = Modifier.weight(1f), onClick = stableOnAppleSignIn)
+                SocialButton(label = "X",      modifier = Modifier.weight(1f), onClick = stableOnXSignIn)
             }
 
             Spacer(modifier = Modifier.height(36.dp))
@@ -302,7 +319,7 @@ fun LoginScreen(
                     color = PrimaryRed,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable { onSignUp() }
+                    modifier = Modifier.clickable { stableOnSignUp() }
                 )
             }
 
@@ -311,36 +328,42 @@ fun LoginScreen(
     }
 }
 
-// ─── Social Button Component ──────────────────────────────────────────────────
+// ─── Social Button ────────────────────────────────────────────────────────────
 @Composable
 private fun SocialButton(
     label: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    // Stable click reference — prevents recomposition when parent recomposes
+    val stableOnClick = remember { onClick }
+
     OutlinedButton(
-        onClick = onClick,
+        onClick  = stableOnClick,
         modifier = modifier.height(48.dp),
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, DividerColor),
-        colors = ButtonDefaults.outlinedButtonColors(
+        shape    = FieldShape,
+        border   = SocialButtonBorder,  // uses hoisted constant
+        colors   = ButtonDefaults.outlinedButtonColors(
             containerColor = SocialButtonColor,
             contentColor   = TextPrimary
         )
     ) {
         Text(
-            text = label,
-            fontSize = 13.sp,
+            text       = label,
+            fontSize   = 13.sp,
             fontWeight = FontWeight.Medium,
-            color = TextPrimary,
-            textAlign = TextAlign.Center
+            color      = TextPrimary,
+            textAlign  = TextAlign.Center
         )
     }
 }
 
 // ─── Preview ──────────────────────────────────────────────────────────────────
-@Preview(showBackground = true, backgroundColor = 0xFF0D0D0D,
-    device = "spec:width=411dp,height=891dp", showSystemUi = true
+@Preview(
+    showBackground = true,
+    backgroundColor = 0xFF0D0D0D,
+    device = "spec:width=411dp,height=891dp",
+    showSystemUi = true
 )
 @Composable
 fun LoginScreenPreview() {

@@ -1,6 +1,5 @@
 package com.droidmaster.moviereviewapp.Screens
 
-
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,6 +29,9 @@ private val TextSecondary = Color(0xFF9E9E9E)
 private val StarColor     = Color(0xFFFFB300)
 private val BarEmpty      = Color(0xFF2A2A32)
 
+// Hoisted gradient to avoid recreation on every recomposition
+private val AvatarGradient = Brush.radialGradient(listOf(Color(0xFF2C3E50), Color(0xFF1A252F)))
+
 // ─── Data ─────────────────────────────────────────────────────────────────────
 data class ReviewItem(
     val username: String,
@@ -43,8 +45,7 @@ private val sampleReviews = listOf(
     ReviewItem("MovieBuff2024", "2025-01-02",  9, "The atmosphere is unreal. You can feel the rain through the screen."),
 )
 
-// Rating distribution: index 0 = star 5, index 4 = star 1
-private val ratingDistribution = listOf(1f, 0f, 0f, 0f, 1f) // 5★: 1, 4★: 0, 3★: 0, 2★: 0, 1★: 1
+private val ratingDistribution = listOf(1f, 0f, 0f, 0f, 1f)
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 @Composable
@@ -56,6 +57,10 @@ fun ReviewsScreen(
     onBack: () -> Unit = {},
     onWriteReview: () -> Unit = {}
 ) {
+    // Stable lambda references to prevent recomposition of Button/IconButton
+    val stableOnBack = remember { onBack }
+    val stableOnWriteReview = remember { onWriteReview }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -69,7 +74,7 @@ fun ReviewsScreen(
                 .padding(horizontal = 8.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(onClick = stableOnBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
             }
             Column(modifier = Modifier.padding(start = 4.dp)) {
@@ -93,8 +98,7 @@ fun ReviewsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Rating Summary Card
-            item {
+            item(key = "rating_summary") {
                 RatingSummaryCard(
                     average = averageRating,
                     totalReviews = totalReviews,
@@ -102,10 +106,9 @@ fun ReviewsScreen(
                 )
             }
 
-            // Write a Review Button
-            item {
+            item(key = "write_review") {
                 Button(
-                    onClick = onWriteReview,
+                    onClick = stableOnWriteReview,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
@@ -129,12 +132,12 @@ fun ReviewsScreen(
                 }
             }
 
-            // Review Cards
-            items(reviews) { review ->
+            // key = stable identity prevents full rebind on list changes
+            items(reviews, key = { it.username + it.date }) { review ->
                 ReviewCard(review = review)
             }
 
-            item { Spacer(modifier = Modifier.height(16.dp)) }
+            item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 }
@@ -144,8 +147,18 @@ fun ReviewsScreen(
 private fun RatingSummaryCard(
     average: Float,
     totalReviews: Int,
-    distribution: List<Float>   // index 0 = 5 stars … index 4 = 1 star
+    distribution: List<Float>
 ) {
+    // Computed once, not on every recomposition
+    val max by remember(distribution) {
+        derivedStateOf { distribution.maxOrNull()?.coerceAtLeast(1f) ?: 1f }
+    }
+
+    // Avoid toString() allocation on every recomposition
+    val averageText = remember(average) { average.toString() }
+    val reviewsText = remember(totalReviews) { "$totalReviews reviews" }
+    val ratingInt   = remember(average) { average.toInt() }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -154,23 +167,22 @@ private fun RatingSummaryCard(
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left: big number + stars
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.width(90.dp)
         ) {
             Text(
-                text = average.toString(),
+                text = averageText,
                 color = TextPrimary,
                 fontSize = 42.sp,
                 fontWeight = FontWeight.ExtraBold,
                 lineHeight = 44.sp
             )
             Spacer(modifier = Modifier.height(4.dp))
-            StarRow(rating = average.toInt())
+            StarRow(rating = ratingInt)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "$totalReviews reviews",
+                text = reviewsText,
                 color = TextSecondary,
                 fontSize = 11.sp
             )
@@ -178,15 +190,14 @@ private fun RatingSummaryCard(
 
         Spacer(modifier = Modifier.width(20.dp))
 
-        // Right: bar chart per star level
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            val max = distribution.maxOrNull()?.coerceAtLeast(1f) ?: 1f
             distribution.forEachIndexed { index, count ->
-                val starLabel = (5 - index).toString()
-                val fraction  = count / max
+                // Avoid repeated String allocation for stable labels
+                val starLabel = remember(index) { (5 - index).toString() }
+                val fraction  = remember(count, max) { count / max }
                 RatingBar(starLabel = starLabel, fraction = fraction, highlight = index == 0)
             }
         }
@@ -209,6 +220,11 @@ private fun StarRow(rating: Int) {
 
 @Composable
 private fun RatingBar(starLabel: String, fraction: Float, highlight: Boolean) {
+    // Stable color derived once, not recalculated each frame
+    val barColor = remember(highlight) {
+        if (highlight) AccentRed else BarEmpty.copy(alpha = 0.3f)
+    }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -231,7 +247,7 @@ private fun RatingBar(starLabel: String, fraction: Float, highlight: Boolean) {
                     .fillMaxWidth(fraction)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(3.dp))
-                    .background(if (highlight) AccentRed else BarEmpty.copy(alpha = 0.3f))
+                    .background(barColor)
             )
         }
     }
@@ -240,6 +256,9 @@ private fun RatingBar(starLabel: String, fraction: Float, highlight: Boolean) {
 // ─── Review Card ──────────────────────────────────────────────────────────────
 @Composable
 private fun ReviewCard(review: ReviewItem) {
+    // Stable string derived once per card instance
+    val ratingText = remember(review.rating) { "${review.rating}" }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -248,14 +267,11 @@ private fun ReviewCard(review: ReviewItem) {
             .padding(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Avatar
             Box(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(listOf(Color(0xFF2C3E50), Color(0xFF1A252F)))
-                    ),
+                    .background(AvatarGradient), // uses hoisted constant, no allocation
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -270,14 +286,13 @@ private fun ReviewCard(review: ReviewItem) {
                 Text(review.username, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text(review.date, color = TextSecondary, fontSize = 11.sp)
             }
-            // Star + rating badge
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Icon(Icons.Filled.Star, contentDescription = null, tint = StarColor, modifier = Modifier.size(14.dp))
                 Text(
-                    text = "${review.rating}",
+                    text = ratingText,
                     color = TextPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold

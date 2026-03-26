@@ -1,7 +1,5 @@
 package com.droidmaster.moviereviewapp.Screens
 
-
-
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -29,30 +27,71 @@ private val TextSecondary = Color(0xFF9E9E9E)
 private val NavBg         = Color(0xFF101014)
 private val DividerColor  = Color(0xFF1E1E26)
 
+// Hoisted to avoid Brush allocation on every recomposition
+private val AvatarRingGradient = Brush.sweepGradient(
+    listOf(AccentRed, Color(0xFF880000), AccentRed)
+)
+
+// Hoisted stable nav items list — defined once, never recreated
+private val NavItems = listOf(
+    Icons.Outlined.Home           to "HOME",
+    Icons.Outlined.GridView       to "EXPLORE",
+    Icons.Outlined.FavoriteBorder to "WATCHLIST",
+    Icons.Outlined.Person         to "PROFILE"
+)
+
+// Hoisted stable NavigationBarItem colors — all inputs are top-level constants
+private val NavItemColors @Composable get() = NavigationBarItemDefaults.colors(
+    selectedIconColor   = AccentRed,
+    selectedTextColor   = AccentRed,
+    unselectedIconColor = TextSecondary,
+    unselectedTextColor = TextSecondary,
+    indicatorColor      = Color.Transparent
+)
+
 // ─── Screen ───────────────────────────────────────────────────────────────────
 @Composable
 fun ProfileScreen(
-    onSettings: () -> Unit = {},
-    onEditProfile: () -> Unit = {},
+    onSettings: () -> Unit     = {},
+    onEditProfile: () -> Unit  = {},
     onWatchHistory: () -> Unit = {},
     onSettingsMenu: () -> Unit = {},
     onNavSelect: (Int) -> Unit = {}
 ) {
-    var selectedNav by remember { mutableStateOf(3) } // Profile tab active
+    var selectedNav by remember { mutableStateOf(3) }
+
+    // Stable lambda references — prevents recomposition of consumers
+    val stableOnSettings     = remember { onSettings }
+    val stableOnEditProfile  = remember { onEditProfile }
+    val stableOnWatchHistory = remember { onWatchHistory }
+    val stableOnSettingsMenu = remember { onSettingsMenu }
+
+    // Stable combined nav callback — avoids lambda allocation each recomposition
+    val stableOnNavSelect = remember<(Int) -> Unit> {
+        { index ->
+            selectedNav = index
+            onNavSelect(index)
+        }
+    }
 
     Scaffold(
         containerColor = BgDark,
         bottomBar = {
-            ProfileBottomNavBar(selected = selectedNav, onSelect = {
-                selectedNav = it
-                onNavSelect(it)
-            })
+            ProfileBottomNavBar(
+                selected = selectedNav,
+                onSelect = stableOnNavSelect
+            )
         }
     ) { innerPadding ->
+        // Avoid recalculating bottom padding on every recomposition
+        val bottomPadding = remember(innerPadding) {
+            innerPadding.calculateBottomPadding()
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding())
+                .padding(bottom = bottomPadding)
                 .verticalScroll(rememberScrollState())
                 .background(BgDark)
         ) {
@@ -72,7 +111,7 @@ fun ProfileScreen(
                     letterSpacing = 2.sp,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = onSettings) {
+                IconButton(onClick = stableOnSettings) {
                     Icon(
                         imageVector = Icons.Outlined.Settings,
                         contentDescription = "Settings",
@@ -89,14 +128,11 @@ fun ProfileScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Avatar with red ring
                 Box(
                     modifier = Modifier
                         .size(96.dp)
                         .clip(CircleShape)
-                        .background(
-                            Brush.sweepGradient(listOf(AccentRed, Color(0xFF880000), AccentRed))
-                        )
+                        .background(AvatarRingGradient) // uses hoisted constant
                         .padding(3.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -107,7 +143,6 @@ fun ProfileScreen(
                             .background(Color(0xFF1A1A20)),
                         contentAlignment = Alignment.Center
                     ) {
-                        // Replace with AsyncImage for real avatar
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = "Avatar",
@@ -165,17 +200,17 @@ fun ProfileScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 StatCard(
-                    icon = Icons.Outlined.FavoriteBorder,
+                    icon     = Icons.Outlined.FavoriteBorder,
                     iconTint = AccentRed,
-                    count = "12",
-                    label = "Watchlist",
+                    count    = "12",
+                    label    = "Watchlist",
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
-                    icon = Icons.Outlined.ChatBubbleOutline,
+                    icon     = Icons.Outlined.ChatBubbleOutline,
                     iconTint = AccentRed,
-                    count = "8",
-                    label = "Reviews",
+                    count    = "8",
+                    label    = "Reviews",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -189,9 +224,9 @@ fun ProfileScreen(
                     .padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                MenuRow(label = "Edit Profile",   onClick = onEditProfile)
-                MenuRow(label = "Watch History",  onClick = onWatchHistory)
-                MenuRow(label = "Settings",        onClick = onSettingsMenu)
+                MenuRow(label = "Edit Profile",  onClick = stableOnEditProfile)
+                MenuRow(label = "Watch History", onClick = stableOnWatchHistory)
+                MenuRow(label = "Settings",      onClick = stableOnSettingsMenu)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -239,13 +274,16 @@ private fun StatCard(
 // ─── Menu Row ─────────────────────────────────────────────────────────────────
 @Composable
 private fun MenuRow(label: String, onClick: () -> Unit) {
+    // Stable click lambda — prevents recomposition when parent recomposes
+    val stableOnClick = remember { onClick }
+
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
                 .background(BgCard)
-                .clickable { onClick() }
+                .clickable { stableOnClick() }
                 .padding(horizontal = 18.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -270,39 +308,39 @@ private fun MenuRow(label: String, onClick: () -> Unit) {
 // ─── Bottom Navigation ────────────────────────────────────────────────────────
 @Composable
 private fun ProfileBottomNavBar(selected: Int, onSelect: (Int) -> Unit) {
-    val items = listOf(
-        Icons.Outlined.Home         to "HOME",
-        Icons.Outlined.GridView     to "EXPLORE",
-        Icons.Outlined.FavoriteBorder to "WATCHLIST",
-        Icons.Outlined.Person       to "PROFILE"
-    )
+    val navItemColors = NavItemColors
 
     NavigationBar(
         containerColor = NavBg,
         tonalElevation = 0.dp
     ) {
-        items.forEachIndexed { index, (icon, label) ->
+        // Uses hoisted NavItems list — no allocation on recomposition
+        NavItems.forEachIndexed { index, (icon, label) ->
+            val isSelected = selected == index
+
+            // Per-item stable click lambda
+            val onItemClick = remember(index) { { onSelect(index) } }
+
             NavigationBarItem(
-                selected = selected == index,
-                onClick  = { onSelect(index) },
+                selected = isSelected,
+                onClick  = onItemClick,
                 icon = {
                     Icon(
-                        imageVector = if (selected == index && index == 3)
+                        imageVector = if (isSelected && index == 3)
                             Icons.Filled.Person else icon,
                         contentDescription = label,
                         modifier = Modifier.size(22.dp)
                     )
                 },
                 label = {
-                    Text(label, fontSize = 9.sp, letterSpacing = 0.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        label,
+                        fontSize = 9.sp,
+                        letterSpacing = 0.5.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor   = AccentRed,
-                    selectedTextColor   = AccentRed,
-                    unselectedIconColor = TextSecondary,
-                    unselectedTextColor = TextSecondary,
-                    indicatorColor      = Color.Transparent
-                )
+                colors = navItemColors
             )
         }
     }

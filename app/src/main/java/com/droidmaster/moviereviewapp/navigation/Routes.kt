@@ -1,10 +1,11 @@
 package com.droidmaster.moviereviewapp.navigation
 
-import com.droidmaster.moviereviewapp.data.dto.MovieDto
 import kotlinx.serialization.Serializable
 
 @Serializable
 sealed class Routes {
+    @Serializable
+    object SplashScreen : Routes()
     @Serializable
     object onBoardingScreen1 : Routes()
     @Serializable
@@ -18,7 +19,13 @@ sealed class Routes {
     @Serializable
     data class MovieDetailsScreen(val id: Int) : Routes()
     @Serializable
+    data class ReviewsScreen(val movieId: Int) : Routes()
+    @Serializable
+    data class WriteReviewScreen(val movieId: Int) : Routes()
+    @Serializable
     object ProfileScreen : Routes()
+    @Serializable
+    object EditProfileScreen : Routes()
     @Serializable
     object SearchScreen : Routes()
     @Serializable
