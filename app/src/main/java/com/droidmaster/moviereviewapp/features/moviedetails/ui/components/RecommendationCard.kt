@@ -1,5 +1,6 @@
 package com.droidmaster.moviereviewapp.features.moviedetails.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,13 +33,14 @@ import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
 import com.droidmaster.moviereviewapp.data.components.RecommendationModel
 
 @Composable
-fun RecommendationCard(movie: RecommendationModel) {
+fun RecommendationCard(movie: RecommendationModel, onClick: (Int) -> Unit) {
     Column(modifier = Modifier.width(110.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(155.dp)
                 .clip(RoundedCornerShape(12.dp))
+                .clickable { onClick(movie.id) }
         ) {
             AsyncImage(
                 model = "https://image.tmdb.org/t/p/w342${movie.poster_path}",
@@ -49,13 +51,20 @@ fun RecommendationCard(movie: RecommendationModel) {
             Surface(
                 shape = RoundedCornerShape(5.dp),
                 color = AccentRed,
-                modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(6.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Star, contentDescription = null, tint = Color.White, modifier = Modifier.size(8.dp))
+                    Icon(
+                        Icons.Default.Star,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(8.dp)
+                    )
                     Spacer(Modifier.width(2.dp))
                     Text(
                         text = String.format("%.1f", movie.vote_average),

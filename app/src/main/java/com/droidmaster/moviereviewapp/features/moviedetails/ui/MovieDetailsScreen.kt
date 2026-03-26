@@ -303,7 +303,9 @@ fun MovieDetailsScreen(
                         contentPadding = PaddingValues(horizontal = 20.dp)
                     ) {
                         items(recs) { rec ->
-                            RecommendationCard(rec)
+                            RecommendationCard(rec){
+                                navController.navigate(Routes.MovieDetailsScreen(id = it))
+                            }
                         }
                     }
                 }

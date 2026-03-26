@@ -1,4 +1,4 @@
-package com.droidmaster.moviereviewapp.features.moviedetails.ui
+package com.droidmaster.moviereviewapp.features.moviedetails.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*

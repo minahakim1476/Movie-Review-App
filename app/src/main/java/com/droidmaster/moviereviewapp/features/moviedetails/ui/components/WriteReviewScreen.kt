@@ -1,4 +1,4 @@
-package com.droidmaster.moviereviewapp.features.moviedetails.ui
+package com.droidmaster.moviereviewapp.features.moviedetails.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState

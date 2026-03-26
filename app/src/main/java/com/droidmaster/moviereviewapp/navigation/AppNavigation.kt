@@ -13,15 +13,14 @@ import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.home.ui.HomeScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.MovieDetailsScreen
-import com.droidmaster.moviereviewapp.features.moviedetails.ui.ReviewsScreen
-import com.droidmaster.moviereviewapp.features.moviedetails.ui.WriteReviewScreen
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.ReviewsScreen
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.WriteReviewScreen
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen1
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen2
 import com.droidmaster.moviereviewapp.features.onboarding.SplashScreen
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.features.profile.ui.EditProfileScreen
 import com.droidmaster.moviereviewapp.features.profile.ui.ProfileScreen
-import com.droidmaster.moviereviewapp.features.search.ui.SearchScreen
 
 @Composable
 fun AppNavigation(
