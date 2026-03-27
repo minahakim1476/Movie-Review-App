@@ -23,16 +23,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
+import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
+import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
 import com.droidmaster.moviereviewapp.ui.theme.CardDark
 
 private val StarActive    = Color(0xFFFFB300)
-private val StarInactive  = Color(0xFF2E2E3A)
+private val StarInactive  = Color(0xFF444444)
 private val TextPrimary   = Color(0xFFFFFFFF)
 private val TextSecondary = Color(0xFF9E9E9E)
-private val LabelColor    = Color(0xFF7A7A8A)
+private val LabelColor    = Color(0xFF808080)
 private val BtnDisabled   = Color(0xFF1E1E26)
 private val PosterGradient = Brush.linearGradient(listOf(Color(0xFF0D1B2A), Color(0xFF1A0A0A)))
 private const val MAX_CHARS = 500
@@ -41,9 +43,11 @@ private const val MAX_CHARS = 500
 fun WriteReviewScreen(
     movieId: Int,
     viewModel: MovieDetailsViewModel,
+    authViewModel: AuthViewModel,
     navController: NavController
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
     val movie = (uiState.movie as? Resource.Success)?.data
 
     var selectedRating by remember { mutableStateOf(0) }
@@ -134,17 +138,17 @@ fun WriteReviewScreen(
             Text(
                 text = "YOUR RATING",
                 color = LabelColor,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.5.sp
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                (1..10).forEach { star ->
+                (1..5).forEach { star ->
                     StarIcon(
                         star = star,
                         selectedRating = selectedRating,
@@ -159,12 +163,12 @@ fun WriteReviewScreen(
 
             if (selectedRating > 0) {
                 val label = ratingLabel(selectedRating)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = label,
                     color = StarActive,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
@@ -173,9 +177,9 @@ fun WriteReviewScreen(
             Text(
                 text = "YOUR REVIEW",
                 color = LabelColor,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.5.sp
             )
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -229,8 +233,12 @@ fun WriteReviewScreen(
             Button(
                 onClick = {
                     if (canSubmit) {
-                        // Submit logic via viewModel
-                        navController.popBackStack()
+                        if (isLoggedIn) {
+                            // Submit logic via viewModel
+                            navController.popBackStack()
+                        } else {
+                            navController.navigate(Routes.LoginScreen)
+                        }
                     }
                 },
                 modifier = Modifier
@@ -247,7 +255,7 @@ fun WriteReviewScreen(
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
             ) {
                 Text(
-                    text = "Submit Review",
+                    text = if (isLoggedIn) "Submit Review" else "Login to Submit",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -273,7 +281,7 @@ private fun StarIcon(
         contentDescription = "$star stars",
         tint           = starColor,
         modifier       = Modifier
-            .size(28.dp)
+            .size(32.dp)
             .scale(scale)
             .clickable(
                 indication        = null,
@@ -283,11 +291,10 @@ private fun StarIcon(
 }
 
 private fun ratingLabel(rating: Int): String = when (rating) {
-    1, 2 -> "Terrible 😞"
-    3, 4 -> "Below Average"
-    5, 6 -> "Average 🙂"
-    7, 8 -> "Good 👍"
-    9    -> "Great! ⭐"
-    10   -> "Masterpiece! 🏆"
+    1 -> "Terrible 😞"
+    2 -> "Poor 🙁"
+    3 -> "Average 😐"
+    4 -> "Good 👍"
+    5 -> "Masterpiece! 🏆"
     else -> ""
 }

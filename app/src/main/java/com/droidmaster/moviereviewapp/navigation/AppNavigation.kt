@@ -1,6 +1,7 @@
 package com.droidmaster.moviereviewapp.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -17,10 +18,14 @@ import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.Review
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.WriteReviewScreen
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen1
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen2
+import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen3
 import com.droidmaster.moviereviewapp.features.onboarding.SplashScreen
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.features.profile.ui.EditProfileScreen
 import com.droidmaster.moviereviewapp.features.profile.ui.ProfileScreen
+import com.droidmaster.moviereviewapp.features.profile.ui.SettingsScreen
+import com.droidmaster.moviereviewapp.features.search.SearchViewModel
+import com.droidmaster.moviereviewapp.features.search.ui.SearchScreen
 
 @Composable
 fun AppNavigation(
@@ -52,13 +57,15 @@ fun AppNavigation(
             OnBoardingScreen2(navController = navController)
         }
 
+        composable<Routes.onBoardingScreen3> {
+            OnBoardingScreen3(navController = navController)
+        }
+
         composable<Routes.LoginScreen> {
             LoginScreen(
                 viewModel = authViewModel,
                 onSuccess = {
-                    navController.navigate(Routes.HomeScreen) {
-                        popUpTo(Routes.LoginScreen) { inclusive = true }
-                    }
+                    navController.popBackStack()
                 },
                 onSignUp = {
                     navController.navigate(Routes.SignUpScreen)
@@ -70,9 +77,8 @@ fun AppNavigation(
             SignUpScreen(
                 viewModel = authViewModel,
                 onSuccess = {
-                    navController.navigate(Routes.HomeScreen) {
-                        popUpTo(Routes.SignUpScreen) { inclusive = true }
-                    }
+                    navController.popBackStack()
+                    navController.popBackStack()
                 },
                 onSignIn = {
                     navController.navigate(Routes.LoginScreen) {
@@ -86,17 +92,19 @@ fun AppNavigation(
             HomeScreen(homeViewModel, navController)
         }
 
-//        composable<Routes.SearchScreen> {
-//            SearchScreen()
-//        }
+        composable<Routes.SearchScreen> {
+            val searchViewModel: SearchViewModel = viewModel()
+            SearchScreen(searchViewModel, navController)
+        }
 
         composable<Routes.FavouriteScreen> {
-            FavouriteScreen()
+            FavouriteScreen(navController)
         }
 
         composable<Routes.ProfileScreen> {
             ProfileScreen(
                 viewModel = profileViewModel,
+                authViewModel = authViewModel,
                 navController = navController
             )
         }
@@ -106,6 +114,10 @@ fun AppNavigation(
                 viewModel = profileViewModel,
                 navController = navController
             )
+        }
+
+        composable<Routes.SettingsScreen> {
+            SettingsScreen(navController = navController)
         }
 
         composable<Routes.MovieDetailsScreen> { backStackEntry ->
@@ -131,6 +143,7 @@ fun AppNavigation(
             WriteReviewScreen(
                 movieId = route.movieId,
                 viewModel = movieDetailsViewModel,
+                authViewModel = authViewModel,
                 navController = navController
             )
         }

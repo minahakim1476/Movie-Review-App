@@ -24,6 +24,7 @@ import coil3.compose.AsyncImage
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
 import com.droidmaster.moviereviewapp.features.search.SearchViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
+import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
 import com.droidmaster.moviereviewapp.ui.theme.CardDark
@@ -38,66 +39,74 @@ fun SearchScreen(
     var query by remember { mutableStateOf("") }
     val searchResult by viewModel.searchResult.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BackgroundDark)
-            .statusBarsPadding()
-    ) {
-        // ── Search Bar ──────────────────────────────────────────────
-        OutlinedTextField(
-            value = query,
-            onValueChange = {
-                query = it
-                viewModel.searchMovies(it)
-            },
+    Scaffold(
+        bottomBar = {
+            BottomNavBar(navController = navController)
+        },
+        containerColor = BackgroundDark
+    ) { paddingValues ->
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            placeholder = { Text("Search movies...", color = TextSecondary) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary) },
-            shape = RoundedCornerShape(12.dp),
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = CardDark,
-                unfocusedContainerColor = CardDark,
-                focusedBorderColor = AccentRed,
-                unfocusedBorderColor = Color.Transparent,
-                cursorColor = AccentRed,
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary
+                .fillMaxSize()
+                .padding(bottom = paddingValues.calculateBottomPadding())
+                .background(BackgroundDark)
+                .statusBarsPadding()
+        ) {
+            // ── Search Bar ──────────────────────────────────────────────
+            OutlinedTextField(
+                value = query,
+                onValueChange = {
+                    query = it
+                    viewModel.searchMovies(it)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                placeholder = { Text("Search movies...", color = TextSecondary) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary) },
+                shape = RoundedCornerShape(12.dp),
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = CardDark,
+                    unfocusedContainerColor = CardDark,
+                    focusedBorderColor = AccentRed,
+                    unfocusedBorderColor = Color.Transparent,
+                    cursorColor = AccentRed,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary
+                )
             )
-        )
 
-        // ── Results ─────────────────────────────────────────────────
-        when (val result = searchResult) {
-            is Resource.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = AccentRed)
+            // ── Results ─────────────────────────────────────────────────
+            when (val result = searchResult) {
+                is Resource.Loading -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = AccentRed)
+                    }
                 }
-            }
-            is Resource.Success -> {
-                val movies = result.data ?: emptyList()
-                if (movies.isEmpty()) {
-                    EmptySearchState(query.isEmpty())
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(movies) { movie ->
-                            MovieSearchCard(movie = movie) {
-                                navController.navigate(Routes.MovieDetailsScreen(movie.id))
+                is Resource.Success -> {
+                    val movies = result.data ?: emptyList()
+                    if (movies.isEmpty()) {
+                        EmptySearchState(query.isEmpty())
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(movies) { movie ->
+                                MovieSearchCard(movie = movie) {
+                                    navController.navigate(Routes.MovieDetailsScreen(movie.id))
+                                }
                             }
                         }
                     }
                 }
-            }
-            is Resource.Error -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(text = "Error: ${result.message}", color = Color.Red)
+                is Resource.Error -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(text = "Error: ${result.message}", color = Color.Red)
+                    }
                 }
             }
         }
