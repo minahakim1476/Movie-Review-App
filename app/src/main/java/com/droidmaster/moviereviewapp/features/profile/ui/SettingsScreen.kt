@@ -24,12 +24,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
 
 @Composable
-fun SettingsScreen(navController: NavController) {
+fun SettingsScreen(
+    navController: NavController,
+    authViewModel: AuthViewModel
+) {
     var notificationsEnabled by remember { mutableStateOf(true) }
+    val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -134,34 +139,35 @@ fun SettingsScreen(navController: NavController) {
             Spacer(modifier = Modifier.height(24.dp))
 
             // Logout Button
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, Color(0xFF441111), RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1A0A0A))
-                    .clickable { 
-                        navController.navigate(Routes.LoginScreen) {
-                            popUpTo(0)
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Logout,
-                        contentDescription = null,
-                        tint = Color(0xFFFF2D55),
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "Logout",
-                        color = Color(0xFFFF2D55),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
+            if (isLoggedIn) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(60.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.dp, Color(0xFF441111), RoundedCornerShape(12.dp))
+                        .background(Color(0xFF1A0A0A))
+                        .clickable {
+                            authViewModel.logout()
+                            navController.popBackStack()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = null,
+                            tint = Color(0xFFFF2D55),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Logout",
+                            color = Color(0xFFFF2D55),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                    }
                 }
             }
 

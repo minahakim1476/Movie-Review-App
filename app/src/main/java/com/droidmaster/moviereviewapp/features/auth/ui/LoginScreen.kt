@@ -243,14 +243,11 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Row(
+            SocialButton(
+                label = "Continue with Google",
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                SocialButton(label = "Google", modifier = Modifier.weight(1f), onClick = {})
-                SocialButton(label = "Apple",  modifier = Modifier.weight(1f), onClick = {})
-                SocialButton(label = "X",      modifier = Modifier.weight(1f), onClick = {})
-            }
+                onClick = {}
+            )
 
             Spacer(modifier = Modifier.height(36.dp))
 
@@ -285,7 +282,7 @@ private fun SocialButton(
 ) {
     OutlinedButton(
         onClick  = onClick,
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(52.dp),
         shape    = FieldShape,
         border   = SocialButtonBorder,
         colors   = ButtonDefaults.outlinedButtonColors(
@@ -293,12 +290,17 @@ private fun SocialButton(
             contentColor   = TextPrimary
         )
     ) {
-        Text(
-            text       = label,
-            fontSize   = 13.sp,
-            fontWeight = FontWeight.Medium,
-            color      = TextPrimary,
-            textAlign  = TextAlign.Center
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text       = label,
+                fontSize   = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color      = TextPrimary,
+                textAlign  = TextAlign.Center
+            )
+        }
     }
 }

@@ -117,7 +117,10 @@ fun AppNavigation(
         }
 
         composable<Routes.SettingsScreen> {
-            SettingsScreen(navController = navController)
+            SettingsScreen(
+                navController = navController,
+                authViewModel = authViewModel
+            )
         }
 
         composable<Routes.MovieDetailsScreen> { backStackEntry ->

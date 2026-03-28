@@ -50,196 +50,199 @@ fun ProfileScreen(
             BottomNavBar(navController = navController)
         }
     ) { innerPadding ->
-        if (isLoggedIn) {
-            Column(
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = innerPadding.calculateBottomPadding())
+                .background(BackgroundDark)
+        ) {
+            // ── Top Bar (Always Visible) ───────────────────────────────────
+            Row(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = innerPadding.calculateBottomPadding())
-                    .verticalScroll(rememberScrollState())
-                    .background(BackgroundDark)
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // ── Top Bar ───────────────────────────────────────────────────
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "PROFILE",
-                        color = TextPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 2.sp,
-                        modifier = Modifier.weight(1f)
+                Text(
+                    text = "PROFILE",
+                    color = TextPrimary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 2.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { navController.navigate(Routes.SettingsScreen) }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "Settings",
+                        tint = TextPrimary,
+                        modifier = Modifier.size(24.dp)
                     )
-                    IconButton(onClick = { navController.navigate(Routes.SettingsScreen) }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Settings",
-                            tint = TextPrimary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // ── Avatar + Info ─────────────────────────────────────────────
+            if (isLoggedIn) {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(96.dp)
-                            .clip(CircleShape)
-                            .background(AvatarRingGradient)
-                            .padding(3.dp),
-                        contentAlignment = Alignment.Center
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // ── Avatar + Info ─────────────────────────────────────────────
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .size(96.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF1A1A20)),
+                                .background(AvatarRingGradient)
+                                .padding(3.dp),
                             contentAlignment = Alignment.Center
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(CircleShape)
+                                    .background(Color(0xFF1A1A20)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Person,
+                                    contentDescription = "Avatar",
+                                    tint = TextSecondary,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Text(
+                            text = userProfile.name,
+                            color = TextPrimary,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.5.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = userProfile.email,
+                            color = TextSecondary,
+                            fontSize = 13.sp
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
                             Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = "Avatar",
+                                imageVector = Icons.Outlined.CalendarToday,
+                                contentDescription = null,
                                 tint = TextSecondary,
-                                modifier = Modifier.size(48.dp)
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = "Member since ${userProfile.memberSince}",
+                                color = TextSecondary,
+                                fontSize = 12.sp
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
 
-                    Text(
-                        text = userProfile.name,
-                        color = TextPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.5.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = userProfile.email,
-                        color = TextSecondary,
-                        fontSize = 13.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
+                    // ── Stats Cards ───────────────────────────────────────────────
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CalendarToday,
-                            contentDescription = null,
-                            tint = TextSecondary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = "Member since ${userProfile.memberSince}",
-                            color = TextSecondary,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                // ── Stats Cards ───────────────────────────────────────────────
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    StatCard(
-                        icon = Icons.Outlined.FavoriteBorder,
-                        iconTint = AccentRed,
-                        count = userProfile.watchlistCount.toString(),
-                        label = "Watchlist",
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        icon = Icons.Outlined.ChatBubbleOutline,
-                        iconTint = AccentRed,
-                        count = userProfile.reviewsCount.toString(),
-                        label = "Reviews",
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                // ── Menu Items ────────────────────────────────────────────────
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    MenuRow(label = "Edit Profile", onClick = { navController.navigate(Routes.EditProfileScreen) })
-                    MenuRow(label = "Watch History", onClick = { /* Navigate to History */ })
-                    MenuRow(label = "Settings", onClick = { navController.navigate(Routes.SettingsScreen) })
-                    MenuRow(label = "Logout", onClick = { 
-                        authViewModel.logout()
-                    })
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-        } else {
-            // ── Non-Logged In State ─────────────────────────────────────────
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .background(BackgroundDark),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(horizontal = 40.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = null,
-                        tint = TextSecondary.copy(alpha = 0.3f),
-                        modifier = Modifier.size(100.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "Join CineVault",
-                        color = TextPrimary,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Create an account to save movies, write reviews and sync your data.",
-                        color = TextSecondary,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(32.dp))
-                    Button(
-                        onClick = { navController.navigate(Routes.LoginScreen) },
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
-                        shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .padding(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text("Login / Sign Up", fontWeight = FontWeight.Bold)
+                        StatCard(
+                            icon = Icons.Outlined.FavoriteBorder,
+                            iconTint = AccentRed,
+                            count = userProfile.watchlistCount.toString(),
+                            label = "Watchlist",
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatCard(
+                            icon = Icons.Outlined.ChatBubbleOutline,
+                            iconTint = AccentRed,
+                            count = userProfile.reviewsCount.toString(),
+                            label = "Reviews",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(28.dp))
+
+                    // ── Menu Items ────────────────────────────────────────────────
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        MenuRow(label = "Edit Profile", onClick = { navController.navigate(Routes.EditProfileScreen) })
+                        MenuRow(label = "Watch History", onClick = { /* Navigate to History */ })
+                        MenuRow(label = "Settings", onClick = { navController.navigate(Routes.SettingsScreen) })
+                        MenuRow(label = "Logout", onClick = { 
+                            authViewModel.logout()
+                        })
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+            } else {
+                // ── Non-Logged In State ─────────────────────────────────────────
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(horizontal = 40.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AccountCircle,
+                            contentDescription = null,
+                            tint = TextSecondary.copy(alpha = 0.3f),
+                            modifier = Modifier.size(100.dp)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Join CineVault",
+                            color = TextPrimary,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Create an account to save movies, write reviews and sync your data.",
+                            color = TextSecondary,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(32.dp))
+                        Button(
+                            onClick = { navController.navigate(Routes.LoginScreen) },
+                            colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp)
+                        ) {
+                            Text("Login / Sign Up", fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(modifier = Modifier.height(80.dp)) // Offset to look better
                     }
                 }
             }

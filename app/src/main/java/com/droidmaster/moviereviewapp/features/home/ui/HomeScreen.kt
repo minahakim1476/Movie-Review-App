@@ -2,34 +2,12 @@ package com.droidmaster.moviereviewapp.features.home.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -47,11 +25,7 @@ import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.home.ui.components.MovieSection
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
-import com.droidmaster.moviereviewapp.ui.theme.AccentRed
-import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
-import com.droidmaster.moviereviewapp.ui.theme.StarGold
-import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
-import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
+import com.droidmaster.moviereviewapp.ui.theme.*
 
 @Composable
 fun HomeScreen(
@@ -68,10 +42,11 @@ fun HomeScreen(
         },
         containerColor = BackgroundDark
     ) { paddingValues ->
+        // To make the content visible behind the floating navbar, 
+        // we DO NOT apply the bottom padding from paddingValues.
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = paddingValues.calculateBottomPadding())
                 .background(BackgroundDark)
         ) {
 
@@ -112,21 +87,46 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Welcome back", fontSize = 12.sp, color = TextSecondary, letterSpacing = 1.sp)
-                            Text(userName, fontSize = 20.sp, fontWeight = FontWeight.Black, color = TextPrimary, letterSpacing = 2.sp)
+                            Text(
+                                "Welcome back",
+                                fontSize = 12.sp,
+                                color = TextSecondary,
+                                letterSpacing = 1.sp
+                            )
+                            Text(
+                                userName,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Black,
+                                color = TextPrimary,
+                                letterSpacing = 2.sp
+                            )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             IconButton(
                                 onClick = { navController.navigate(Routes.SearchScreen) },
-                                modifier = Modifier.size(38.dp).background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
                             ) {
-                                Icon(Icons.Default.Search, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    Icons.Default.Search,
+                                    contentDescription = null,
+                                    tint = TextPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                             IconButton(
                                 onClick = {},
-                                modifier = Modifier.size(38.dp).background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
                             ) {
-                                Icon(Icons.Default.Notifications, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    Icons.Default.Notifications,
+                                    contentDescription = null,
+                                    tint = TextPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                         }
                     }
@@ -137,13 +137,37 @@ fun HomeScreen(
                             .align(Alignment.BottomStart)
                             .padding(horizontal = 20.dp, vertical = 24.dp)
                     ) {
-                        Surface(shape = RoundedCornerShape(6.dp), color = AccentRed, modifier = Modifier.padding(bottom = 10.dp)) {
-                            Text("FEATURED", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White, letterSpacing = 2.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = AccentRed,
+                            modifier = Modifier.padding(bottom = 10.dp)
+                        ) {
+                            Text(
+                                "FEATURED",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                letterSpacing = 2.sp,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = StarGold, modifier = Modifier.size(14.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Star,
+                                contentDescription = null,
+                                tint = StarGold,
+                                modifier = Modifier.size(14.dp)
+                            )
                             Spacer(Modifier.width(4.dp))
-                            Text(String.format("%.1f", heroMovie?.vote_average ?: 0f), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = StarGold)
+                            Text(
+                                String.format("%.1f", heroMovie?.vote_average ?: 0f),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = StarGold
+                            )
                         }
                         Text(
                             text = heroMovie?.title?.uppercase() ?: "",
@@ -155,19 +179,33 @@ fun HomeScreen(
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
                         Text(
-                            text = "${heroMovie?.release_date?.take(4) ?: ""}  •  ${heroMovie?.original_language?.uppercase() ?: ""}",
+                            text = "${heroMovie?.release_date?.take(4) ?: ""}  •  ${
+                                heroMovie?.original_language?.uppercase() ?: ""
+                            }",
                             fontSize = 12.sp,
                             color = TextSecondary,
                             modifier = Modifier.padding(bottom = 16.dp)
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Button(
-                                onClick = { heroMovie?.let { navController.navigate(Routes.MovieDetailsScreen(it.id)) } },
+                                onClick = {
+                                    heroMovie?.let {
+                                        navController.navigate(
+                                            Routes.MovieDetailsScreen(
+                                                it.id
+                                            )
+                                        )
+                                    }
+                                },
                                 colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                             ) {
-                                Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(
+                                    Icons.Default.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
                                 Spacer(Modifier.width(6.dp))
                                 Text("View Details", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             }
@@ -178,7 +216,11 @@ fun HomeScreen(
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                                 border = BorderStroke(1.dp, Color(0x55FFFFFF))
                             ) {
-                                Icon(Icons.Default.Bookmark, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Icon(
+                                    Icons.Default.Bookmark,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
                                 Spacer(Modifier.width(6.dp))
                                 Text("Watchlist", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                             }
@@ -209,6 +251,7 @@ fun HomeScreen(
                 }
             }
 
+            // Extra space at bottom to allow scrolling above the floating navbar
             item { Spacer(Modifier.height(100.dp)) }
         }
     }
