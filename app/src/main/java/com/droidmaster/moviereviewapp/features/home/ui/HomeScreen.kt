@@ -42,8 +42,6 @@ fun HomeScreen(
         },
         containerColor = BackgroundDark
     ) { paddingValues ->
-        // To make the content visible behind the floating navbar, 
-        // we DO NOT apply the bottom padding from paddingValues.
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -101,33 +99,19 @@ fun HomeScreen(
                                 letterSpacing = 2.sp
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            IconButton(
-                                onClick = { navController.navigate(Routes.SearchScreen) },
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
-                            ) {
-                                Icon(
-                                    Icons.Default.Search,
-                                    contentDescription = null,
-                                    tint = TextPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            IconButton(
-                                onClick = {},
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
-                            ) {
-                                Icon(
-                                    Icons.Default.Notifications,
-                                    contentDescription = null,
-                                    tint = TextPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                        // Only Search Button
+                        IconButton(
+                            onClick = { navController.navigate(Routes.SearchScreen) },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
+                        ) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = null,
+                                tint = TextPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
 
@@ -251,7 +235,6 @@ fun HomeScreen(
                 }
             }
 
-            // Extra space at bottom to allow scrolling above the floating navbar
             item { Spacer(Modifier.height(100.dp)) }
         }
     }

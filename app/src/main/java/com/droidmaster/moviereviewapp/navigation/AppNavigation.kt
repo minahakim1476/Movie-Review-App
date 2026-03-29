@@ -23,7 +23,6 @@ import com.droidmaster.moviereviewapp.features.onboarding.SplashScreen
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.features.profile.ui.EditProfileScreen
 import com.droidmaster.moviereviewapp.features.profile.ui.ProfileScreen
-import com.droidmaster.moviereviewapp.features.profile.ui.SettingsScreen
 import com.droidmaster.moviereviewapp.features.search.SearchViewModel
 import com.droidmaster.moviereviewapp.features.search.ui.SearchScreen
 
@@ -113,13 +112,6 @@ fun AppNavigation(
             EditProfileScreen(
                 viewModel = profileViewModel,
                 navController = navController
-            )
-        }
-
-        composable<Routes.SettingsScreen> {
-            SettingsScreen(
-                navController = navController,
-                authViewModel = authViewModel
             )
         }
 

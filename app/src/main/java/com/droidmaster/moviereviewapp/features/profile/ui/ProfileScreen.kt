@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -25,7 +26,6 @@ import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
-private val BgDark        = Color(0xFF0A0A0F)
 private val BgCard        = Color(0xFF141418)
 private val AccentRed     = Color(0xFFE53935)
 private val TextPrimary   = Color(0xFFFFFFFF)
@@ -49,11 +49,10 @@ fun ProfileScreen(
         bottomBar = {
             BottomNavBar(navController = navController)
         }
-    ) { innerPadding ->
+    ) { paddingValues -> // Explicitly handle paddingValues but skip bottom padding for floating navbar
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding())
                 .background(BackgroundDark)
         ) {
             // ── Top Bar (Always Visible) ───────────────────────────────────
@@ -72,14 +71,6 @@ fun ProfileScreen(
                     letterSpacing = 2.sp,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = { navController.navigate(Routes.SettingsScreen) }) {
-                    Icon(
-                        imageVector = Icons.Outlined.Settings,
-                        contentDescription = "Settings",
-                        tint = TextPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
             }
 
             if (isLoggedIn) {
@@ -189,17 +180,25 @@ fun ProfileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        MenuRow(label = "Edit Profile", onClick = { navController.navigate(Routes.EditProfileScreen) })
-                        MenuRow(label = "Watch History", onClick = { /* Navigate to History */ })
-                        MenuRow(label = "Settings", onClick = { navController.navigate(Routes.SettingsScreen) })
-                        MenuRow(label = "Logout", onClick = { 
-                            authViewModel.logout()
-                        })
+                        MenuRow(label = "Edit Profile", icon = Icons.Outlined.Person, onClick = { navController.navigate(Routes.EditProfileScreen) })
+                        MenuRow(label = "Watch History", icon = Icons.Outlined.History, onClick = { /* Navigate to History */ })
+                        
+                        Divider(color = Color.White.copy(alpha = 0.05f), thickness = 1.dp, modifier = Modifier.padding(vertical = 4.dp))
+                        
+                        MenuRow(
+                            label = "Logout", 
+                            icon = Icons.AutoMirrored.Outlined.Logout, 
+                            color = AccentRed,
+                            onClick = { 
+                                authViewModel.logout()
+                            }
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                    // Bottom Spacer to allow scrolling past floating navbar
+                    Spacer(modifier = Modifier.height(100.dp))
                 }
             } else {
                 // ── Non-Logged In State ─────────────────────────────────────────
@@ -242,7 +241,7 @@ fun ProfileScreen(
                         ) {
                             Text("Login / Sign Up", fontWeight = FontWeight.Bold)
                         }
-                        Spacer(modifier = Modifier.height(80.dp)) // Offset to look better
+                        Spacer(modifier = Modifier.height(80.dp))
                     }
                 }
             }
@@ -287,31 +286,40 @@ private fun StatCard(
 }
 
 @Composable
-private fun MenuRow(label: String, onClick: () -> Unit) {
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(BgCard)
-                .clickable { onClick() }
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                color = TextPrimary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = TextSecondary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(10.dp))
+private fun MenuRow(
+    label: String, 
+    icon: ImageVector, 
+    color: Color = TextPrimary,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(BgCard)
+            .clickable { onClick() }
+            .padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = color.copy(alpha = 0.8f),
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(
+            text = label,
+            color = color,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = TextSecondary.copy(alpha = 0.5f),
+            modifier = Modifier.size(18.dp)
+        )
     }
 }

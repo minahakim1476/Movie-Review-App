@@ -32,6 +32,4 @@ sealed class Routes {
     object SearchScreen : Routes()
     @Serializable
     object FavouriteScreen : Routes()
-    @Serializable
-    object SettingsScreen : Routes()
 }
