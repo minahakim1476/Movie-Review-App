@@ -215,24 +215,36 @@ fun HomeScreen(
 
             // ── Sections ──────────────────────────────────────────────
             item {
-                MovieSection("NOW PLAYING", uiState.nowPlaying) {
-                    navController.navigate(Routes.MovieDetailsScreen(id = it.id))
-                }
+                MovieSection(
+                    title = "NOW PLAYING",
+                    resource = uiState.nowPlaying,
+                    onSeeAllClick = { navController.navigate(Routes.SeeMoreScreen("NOW PLAYING")) },
+                    onMovieClick = { navController.navigate(Routes.MovieDetailsScreen(id = it.id)) }
+                )
             }
             item {
-                MovieSection("POPULAR", uiState.popular) {
-                    navController.navigate(Routes.MovieDetailsScreen(id = it.id))
-                }
+                MovieSection(
+                    title = "POPULAR",
+                    resource = uiState.popular,
+                    onSeeAllClick = { navController.navigate(Routes.SeeMoreScreen("POPULAR")) },
+                    onMovieClick = { navController.navigate(Routes.MovieDetailsScreen(id = it.id)) }
+                )
             }
             item {
-                MovieSection("TOP RATED", uiState.topRated) {
-                    navController.navigate(Routes.MovieDetailsScreen(id = it.id))
-                }
+                MovieSection(
+                    title = "TOP RATED",
+                    resource = uiState.topRated,
+                    onSeeAllClick = { navController.navigate(Routes.SeeMoreScreen("TOP RATED")) },
+                    onMovieClick = { navController.navigate(Routes.MovieDetailsScreen(id = it.id)) }
+                )
             }
             item {
-                MovieSection("UPCOMING", uiState.upcoming) {
-                    navController.navigate(Routes.MovieDetailsScreen(id = it.id))
-                }
+                MovieSection(
+                    title = "UPCOMING",
+                    resource = uiState.upcoming,
+                    onSeeAllClick = { navController.navigate(Routes.SeeMoreScreen("UPCOMING")) },
+                    onMovieClick = { navController.navigate(Routes.MovieDetailsScreen(id = it.id)) }
+                )
             }
 
             item { Spacer(Modifier.height(100.dp)) }

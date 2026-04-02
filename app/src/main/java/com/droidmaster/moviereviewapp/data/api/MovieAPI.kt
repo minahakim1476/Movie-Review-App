@@ -11,32 +11,44 @@ import retrofit2.http.Query
 
 interface MovieAPI {
     @GET("movie/now_playing")
-    suspend fun getNowPlayingMovies(): MovieListDto
+    suspend fun getNowPlayingMovies(@Query("page") page: Int = 1): MovieListDto
 
     @GET("movie/popular")
-    suspend fun getUpcomingMovies(): MovieListDto
+    suspend fun getPopularMovies(@Query("page") page: Int = 1): MovieListDto
 
     @GET("movie/top_rated")
-    suspend fun getTopRatedMovies(): MovieListDto
+    suspend fun getTopRatedMovies(@Query("page") page: Int = 1): MovieListDto
 
     @GET("movie/upcoming")
-    suspend fun getPopularMovies(): MovieListDto
+    suspend fun getUpcomingMovies(@Query("page") page: Int = 1): MovieListDto
 
     @GET("movie/{movie_id}/images")
     suspend fun getMovieImages(@Path("movie_id") movieId: Int): MovieImagesDto
 
     @GET("movie/{movie_id}/reviews")
-    suspend fun getMovieReviews(@Path("movie_id") movieId: Int): MovieReviewDto
+    suspend fun getMovieReviews(
+        @Path("movie_id") movieId: Int,
+        @Query("page") page: Int = 1
+    ): MovieReviewDto
 
     @GET("movie/{movie_id}/recommendations")
-    suspend fun getMovieRecommendations(@Path("movie_id") movieId: Int): MovieRecommendationsDto
+    suspend fun getMovieRecommendations(
+        @Path("movie_id") movieId: Int,
+        @Query("page") page: Int = 1
+    ): MovieRecommendationsDto
 
     @GET("movie/{movie_id}")
     suspend fun getMovieDetails(@Path("movie_id") movieId: Int): MovieDetailsDto
 
     @GET("search/movie")
-    suspend fun searchMovies(@Query("query") query: String): MovieListDto
+    suspend fun searchMovies(
+        @Query("query") query: String,
+        @Query("page") page: Int = 1
+    ): MovieListDto
 
     @GET("discover/movie")
-    suspend fun getMoviesByGenre(@Query("with_genres") genreId: Int): MovieListDto
+    suspend fun getMoviesByGenre(
+        @Query("with_genres") genreId: Int,
+        @Query("page") page: Int = 1
+    ): MovieListDto
 }

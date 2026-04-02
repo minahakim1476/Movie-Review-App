@@ -13,6 +13,7 @@ import com.droidmaster.moviereviewapp.features.favourite.ui.FavouriteScreen
 import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.home.ui.HomeScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
+import com.droidmaster.moviereviewapp.features.moviedetails.ReviewsViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.MovieDetailsScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.ReviewsScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.WriteReviewScreen
@@ -25,6 +26,8 @@ import com.droidmaster.moviereviewapp.features.profile.ui.EditProfileScreen
 import com.droidmaster.moviereviewapp.features.profile.ui.ProfileScreen
 import com.droidmaster.moviereviewapp.features.search.SearchViewModel
 import com.droidmaster.moviereviewapp.features.search.ui.SearchScreen
+import com.droidmaster.moviereviewapp.features.seemore.SeeMoreViewModel
+import com.droidmaster.moviereviewapp.features.seemore.ui.SeeMoreScreen
 
 @Composable
 fun AppNavigation(
@@ -126,9 +129,11 @@ fun AppNavigation(
 
         composable<Routes.ReviewsScreen> { backStackEntry ->
             val route = backStackEntry.toRoute<Routes.ReviewsScreen>()
+            val reviewsViewModel: ReviewsViewModel = viewModel()
             ReviewsScreen(
                 movieId = route.movieId,
-                viewModel = movieDetailsViewModel,
+                detailsViewModel = movieDetailsViewModel,
+                reviewsViewModel = reviewsViewModel,
                 navController = navController
             )
         }
@@ -139,6 +144,16 @@ fun AppNavigation(
                 movieId = route.movieId,
                 viewModel = movieDetailsViewModel,
                 authViewModel = authViewModel,
+                navController = navController
+            )
+        }
+
+        composable<Routes.SeeMoreScreen> { backStackEntry ->
+            val route = backStackEntry.toRoute<Routes.SeeMoreScreen>()
+            val seeMoreViewModel: SeeMoreViewModel = viewModel()
+            SeeMoreScreen(
+                category = route.category,
+                viewModel = seeMoreViewModel,
                 navController = navController
             )
         }

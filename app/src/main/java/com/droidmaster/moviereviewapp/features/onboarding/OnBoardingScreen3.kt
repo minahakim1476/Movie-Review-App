@@ -8,8 +8,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -27,6 +26,8 @@ import com.droidmaster.moviereviewapp.R
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
+import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
+import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
 
 @Composable
 fun OnBoardingScreen3(navController: NavController) {
@@ -41,111 +42,159 @@ fun OnBoardingScreen3(navController: NavController) {
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.65f)
-                .align(Alignment.TopCenter),
+                .fillMaxHeight(0.7f),
             contentScale = ContentScale.Crop
         )
 
-        // Gradient Overlay
+        // Bottom Gradient Overlay
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.4f)
-                .align(Alignment.Center)
+                .fillMaxHeight(0.5f)
+                .align(Alignment.BottomCenter)
                 .background(
                     brush = Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
+                            BackgroundDark.copy(alpha = 0.5f),
                             BackgroundDark
                         )
                     )
                 )
         )
 
+        // Top Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Play Icon in Circle
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Color.Transparent)
+                    .clickable { }
+                    .padding(2.dp)
+                    .background(Color.Transparent, CircleShape)
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    shape = CircleShape,
+                    color = Color.Transparent,
+                    border = androidx.compose.foundation.BorderStroke(2.dp, AccentRed)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            tint = AccentRed,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = "SKIP",
+                color = TextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp,
+                modifier = Modifier.clickable { navController.navigate(Routes.LoginScreen) }
+            )
+        }
+
         // Content
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 60.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 48.dp)
         ) {
+            // Page Indicators
+            Row(
+                modifier = Modifier.padding(bottom = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(16.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Color(0xFF2A2A2A))
+                )
+                Box(
+                    modifier = Modifier
+                        .width(16.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Color(0xFF2A2A2A))
+                )
+                Box(
+                    modifier = Modifier
+                        .width(28.dp)
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(AccentRed)
+                )
+            }
+
             Text(
-                text = "BUILD YOUR WATCHLIST",
-                color = Color.White,
-                fontSize = 32.sp,
+                text = "BUILD YOUR\nWATCHLIST",
+                color = TextPrimary,
+                fontSize = 34.sp,
                 fontWeight = FontWeight.Black,
-                textAlign = TextAlign.Center
+                lineHeight = 40.sp,
+                letterSpacing = (-0.5).sp
             )
+            
             Spacer(modifier = Modifier.height(16.dp))
+            
             Text(
                 text = "Save the movies you love and never miss a must-watch title again.",
-                color = Color.White.copy(alpha = 0.6f),
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 40.dp)
+                color = TextSecondary,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+                modifier = Modifier.fillMaxWidth(0.9f)
             )
 
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
-            // Bottom Navigation Area
-            Row(
+            // Get Started Button
+            Button(
+                onClick = { 
+                    navController.navigate(Routes.HomeScreen) {
+                        popUpTo(Routes.onBoardingScreen1) { inclusive = true }
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 30.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .height(64.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
+                shape = RoundedCornerShape(32.dp)
             ) {
-                // Page Indicator
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(4.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.2f))
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(4.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.2f))
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Box(
-                        modifier = Modifier
-                            .width(18.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(AccentRed)
-                    )
-                }
-
-                // Get Started Button
                 Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(AccentRed)
-                        .clickable { 
-                            navController.navigate(Routes.HomeScreen) {
-                                popUpTo(Routes.onBoardingScreen1) { inclusive = true }
-                            }
-                        }
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Get Started",
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
+                        text = "GET STARTED",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }

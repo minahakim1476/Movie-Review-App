@@ -3,7 +3,7 @@ package com.droidmaster.moviereviewapp.features.moviedetails.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
+import com.droidmaster.moviereviewapp.features.moviedetails.ReviewsUiState
+import com.droidmaster.moviereviewapp.features.moviedetails.ReviewsViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
@@ -40,12 +42,18 @@ private val AvatarGradient = Brush.radialGradient(listOf(Color(0xFF2C3E50), Colo
 @Composable
 fun ReviewsScreen(
     movieId: Int,
-    viewModel: MovieDetailsViewModel,
+    detailsViewModel: MovieDetailsViewModel,
+    reviewsViewModel: ReviewsViewModel,
     navController: NavController
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val movie = (uiState.movie as? Resource.Success)?.data
-    val reviews = (uiState.reviews as? Resource.Success)?.data?.results ?: emptyList()
+    val detailsState by detailsViewModel.uiState.collectAsState()
+    val reviewsState by reviewsViewModel.uiState.collectAsState()
+    
+    val movie = (detailsState.movie as? Resource.Success)?.data
+
+    LaunchedEffect(movieId) {
+        reviewsViewModel.loadReviews(movieId)
+    }
 
     Column(
         modifier = Modifier
@@ -79,53 +87,87 @@ fun ReviewsScreen(
             }
         }
 
-        LazyColumn(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                RatingSummaryCard(
-                    average = (movie?.vote_average ?: 0.0).toFloat(),
-                    totalReviews = (movie?.vote_count ?: 0)
-                )
-            }
-
-            item {
-                Button(
-                    onClick = { navController.navigate(Routes.WriteReviewScreen(movieId)) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = CardDark),
-                    elevation = ButtonDefaults.buttonElevation(0.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = null,
-                        tint = AccentRed,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = "Write a Review",
-                        color = TextPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+        when (val state = reviewsState) {
+            is ReviewsUiState.Loading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = AccentRed)
                 }
             }
-
-            items(reviews) { review ->
-                ReviewCard(
-                    username = review.author ?: "Anonymous",
-                    date = review.created_at?.take(10) ?: "Unknown Date",
-                    rating = review.author_details?.rating?.toInt() ?: 0,
-                    text = review.content ?: ""
-                )
+            is ReviewsUiState.Error -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(text = state.message, color = Color.Red)
+                }
             }
+            is ReviewsUiState.Success -> {
+                LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        RatingSummaryCard(
+                            average = (movie?.vote_average ?: 0.0).toFloat(),
+                            totalReviews = (movie?.vote_count ?: 0)
+                        )
+                    }
 
-            item { Spacer(modifier = Modifier.height(16.dp)) }
+                    item {
+                        Button(
+                            onClick = { navController.navigate(Routes.WriteReviewScreen(movieId)) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(52.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = CardDark),
+                            elevation = ButtonDefaults.buttonElevation(0.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = null,
+                                tint = AccentRed,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "Write a Review",
+                                color = TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    itemsIndexed(state.reviews) { index, review ->
+                        // Pagination trigger
+                        if (index >= state.reviews.size - 3 && !state.isLoadingMore && !state.isEndReached) {
+                            LaunchedEffect(state.reviews.size) {
+                                reviewsViewModel.loadReviews(movieId)
+                            }
+                        }
+
+                        ReviewCard(
+                            username = review.author ?: "Anonymous",
+                            date = review.created_at?.take(10) ?: "Unknown Date",
+                            rating = review.author_details?.rating?.toInt() ?: 0,
+                            text = review.content ?: ""
+                        )
+                    }
+
+                    if (state.isLoadingMore) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = AccentRed, modifier = Modifier.size(32.dp))
+                            }
+                        }
+                    }
+
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
+                }
+            }
         }
     }
 }

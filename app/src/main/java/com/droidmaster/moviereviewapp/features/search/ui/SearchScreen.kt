@@ -3,9 +3,7 @@ package com.droidmaster.moviereviewapp.features.search.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -22,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
-import com.droidmaster.moviereviewapp.core.network.utils.Resource
+import com.droidmaster.moviereviewapp.data.dto.MovieDto
 import com.droidmaster.moviereviewapp.features.search.SearchViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
@@ -34,7 +32,8 @@ fun SearchScreen(
     navController: NavController
 ) {
     var query by remember { mutableStateOf("") }
-    val searchResult by viewModel.searchResult.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
+    val gridState = rememberLazyGridState()
 
     Scaffold(
         bottomBar = {
@@ -77,35 +76,49 @@ fun SearchScreen(
             if (query.isEmpty()) {
                 CategoryContent()
             } else {
-                when (val result = searchResult) {
-                    is Resource.Loading -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = AccentRed)
-                        }
+                if (uiState.isLoading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = AccentRed)
                     }
-                    is Resource.Success -> {
-                        val movies = result.data ?: emptyList()
-                        if (movies.isEmpty()) {
-                            EmptySearchState(false)
-                        } else {
-                            LazyVerticalGrid(
-                                columns = GridCells.Fixed(2),
-                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp),
-                                modifier = Modifier.fillMaxSize()
-                            ) {
-                                items(movies) { movie ->
-                                    MovieSearchCard(movie = movie) {
-                                        navController.navigate(Routes.MovieDetailsScreen(movie.id))
-                                    }
+                } else if (uiState.error != null) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(text = "Error: ${uiState.error}", color = Color.Red)
+                    }
+                } else if (uiState.movies.isEmpty()) {
+                    EmptySearchState(false)
+                } else {
+                    LazyVerticalGrid(
+                        state = gridState,
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        itemsIndexed(uiState.movies) { index, movie ->
+                            // Pagination trigger
+                            if (index >= uiState.movies.size - 4 && !uiState.isLoadingMore && !uiState.isEndReached) {
+                                LaunchedEffect(uiState.movies.size) {
+                                    viewModel.loadNextPage()
                                 }
                             }
+                            
+                            MovieSearchCard(movie = movie) {
+                                navController.navigate(Routes.MovieDetailsScreen(movie.id))
+                            }
                         }
-                    }
-                    is Resource.Error -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(text = "Error: ${result.message}", color = Color.Red)
+
+                        if (uiState.isLoadingMore) {
+                            item(span = { GridItemSpan(2) }) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(color = AccentRed, modifier = Modifier.size(32.dp))
+                                }
+                            }
                         }
                     }
                 }
@@ -217,7 +230,7 @@ fun CategoryCard(category: CategoryData) {
 data class CategoryData(val name: String, val subtitle: String, val imageUrl: String)
 
 @Composable
-fun MovieSearchCard(movie: com.droidmaster.moviereviewapp.data.dto.MovieDto, onClick: () -> Unit) {
+fun MovieSearchCard(movie: MovieDto, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -242,7 +255,7 @@ fun MovieSearchCard(movie: com.droidmaster.moviereviewapp.data.dto.MovieDto, onC
             maxLines = 1
         )
         Text(
-            text = movie.release_date.take(4),
+            text = if (movie.release_date.length >= 4) movie.release_date.take(4) else movie.release_date,
             color = TextSecondary,
             fontSize = 12.sp
         )

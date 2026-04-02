@@ -1,6 +1,7 @@
 package com.droidmaster.moviereviewapp.features.home.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
 fun MovieSection(
     title: String,
     resource: Resource<MovieListDto>,
+    onSeeAllClick: () -> Unit,
     onMovieClick: (MovieDto) -> Unit
 ) {
     Column(modifier = Modifier.padding(vertical = 12.dp)) {
@@ -46,7 +48,13 @@ fun MovieSection(
                 Spacer(Modifier.width(10.dp))
                 Text(title, fontSize = 14.sp, fontWeight = FontWeight.Black, color = TextPrimary, letterSpacing = 2.sp)
             }
-            Text("See All", fontSize = 12.sp, color = AccentRed, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = "See All",
+                fontSize = 12.sp,
+                color = AccentRed,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clickable { onSeeAllClick() }
+            )
         }
 
         when (resource) {
@@ -57,7 +65,7 @@ fun MovieSection(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp)
                 ) {
-                    items(resource.data.movieList) { movie ->   // ← uses movieList from your DTO
+                    items(resource.data.movieList) { movie ->
                         MovieCard(movie = movie, onClick = { onMovieClick(movie) })
                     }
                 }
