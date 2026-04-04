@@ -53,6 +53,7 @@ fun MovieDetailsScreen(
     val uiState = viewModel.uiState.collectAsState().value
     var isWishlisted by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    var backButtonEnabled by remember { mutableStateOf(true) }
 
     LaunchedEffect(movieId) { viewModel.loadMovie(movieId) }
 
@@ -97,8 +98,10 @@ fun MovieDetailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
-                        onClick = { navController.popBackStack() },
-                        modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape)
+                        onClick = { navController.popBackStack() ; backButtonEnabled = false },
+                        modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape),
+                        enabled = backButtonEnabled
+
                     ) {
                         Icon(Icons.Default.ArrowBack, contentDescription = null, tint = TextPrimary)
                     }
