@@ -1,6 +1,5 @@
 package com.droidmaster.moviereviewapp.features.auth.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -20,50 +19,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.droidmaster.moviereviewapp.R
+import com.droidmaster.moviereviewapp.features.auth.AuthState
 import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 
-// ─── Color Palette ───────────────────────────────────────────────────────────
 private val BackgroundColor   = Color(0xFF0D0D0D)
 private val SurfaceColor      = Color(0xFF1A1A1A)
 private val PrimaryRed        = Color(0xFFE53935)
 private val TextPrimary       = Color(0xFFFFFFFF)
 private val TextSecondary     = Color(0xFF9E9E9E)
 private val DividerColor      = Color(0xFF2C2C2C)
-private val SocialButtonColor = Color(0xFF1E1E1E)
-private val IconBgColor       = Color(0xFFE53935)
+private val GoogleButtonColor = Color(0xFF1E1E1E)
 private val ErrorColor        = Color(0xFFFF5252)
-
-private val FieldShape         = RoundedCornerShape(12.dp)
-private val ButtonShape        = RoundedCornerShape(12.dp)
-private val SocialButtonBorder = BorderStroke(1.dp, DividerColor)
-
-private val NameKeyboardOptions = KeyboardOptions(
-    keyboardType = KeyboardType.Text,
-    imeAction    = ImeAction.Next
-)
-private val EmailKeyboardOptions = KeyboardOptions(
-    keyboardType = KeyboardType.Email,
-    imeAction    = ImeAction.Next
-)
-private val PasswordKeyboardOptions = KeyboardOptions(
-    keyboardType = KeyboardType.Password,
-    imeAction    = ImeAction.Next
-)
-private val ConfirmPasswordKeyboardOptions = KeyboardOptions(
-    keyboardType = KeyboardType.Password,
-    imeAction    = ImeAction.Done
-)
-
-private val StablePasswordTransformation = PasswordVisualTransformation()
+private val FieldShape        = RoundedCornerShape(12.dp)
 
 @Composable
 fun SignUpScreen(
@@ -71,30 +51,26 @@ fun SignUpScreen(
     onSuccess: () -> Unit,
     onSignIn: () -> Unit
 ) {
+    val authState by viewModel.authState.collectAsState()
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+
     var name            by remember { mutableStateOf("") }
     var email           by remember { mutableStateOf("") }
     var password        by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible        by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
-    val isLoading by viewModel.isLoading.collectAsState()
 
-    val focusManager = LocalFocusManager.current
+    val isLoading = authState is AuthState.Loading
+    val error = (authState as? AuthState.Error)?.message
+    val passwordMismatch = confirmPassword.isNotEmpty() && confirmPassword != password
+    val canSubmit = name.isNotBlank() && email.isNotBlank() &&
+            password.isNotBlank() && confirmPassword == password
 
-    val canSubmit by remember {
-        derivedStateOf {
-            name.isNotBlank() &&
-                    email.isNotBlank() &&
-                    password.isNotBlank() &&
-                    confirmPassword == password
-        }
+    LaunchedEffect(authState) {
+        if (authState is AuthState.Success) onSuccess()
     }
-
-    val passwordMismatch by remember {
-        derivedStateOf { confirmPassword.isNotEmpty() && confirmPassword != password }
-    }
-
-    val bgInteractionSource = remember { MutableInteractionSource() }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedContainerColor   = SurfaceColor,
@@ -107,39 +83,13 @@ fun SignUpScreen(
         unfocusedTextColor      = TextPrimary
     )
 
-    val passwordTransformation = remember(passwordVisible) {
-        if (passwordVisible) VisualTransformation.None else StablePasswordTransformation
-    }
-    val confirmPasswordTransformation = remember(confirmPasswordVisible) {
-        if (confirmPasswordVisible) VisualTransformation.None else StablePasswordTransformation
-    }
-
-    val passwordIcon     = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
-    val confirmPasswordIcon     = if (confirmPasswordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
-
-    val nameKeyboardActions = remember(focusManager) {
-        KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) })
-    }
-    val emailKeyboardActions = remember(focusManager) {
-        KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) })
-    }
-    val passwordKeyboardActions = remember(focusManager) {
-        KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) })
-    }
-    val confirmPasswordKeyboardActions = remember(focusManager, name, email, password, canSubmit) {
-        KeyboardActions(onDone = {
-            focusManager.clearFocus()
-            if (canSubmit) viewModel.signUp(name, email, password, onSuccess)
-        })
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundColor)
             .clickable(
-                indication        = null,
-                interactionSource = bgInteractionSource
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() }
             ) { focusManager.clearFocus() }
     ) {
         Column(
@@ -153,12 +103,12 @@ fun SignUpScreen(
 
             Box(
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(IconBgColor),
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(PrimaryRed),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "🎬", fontSize = 28.sp)
+                Text("🎬", fontSize = 32.sp)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -166,185 +116,229 @@ fun SignUpScreen(
             Text(
                 text = "CREATE ACCOUNT",
                 color = TextPrimary,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 1.5.sp
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Join the community of movie lovers",
                 color = TextSecondary,
                 fontSize = 14.sp
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
-
-            FieldBlock(label = "FULL NAME") {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    placeholder = {
-                        Text("John Doe", color = TextSecondary, fontSize = 14.sp)
-                    },
-                    modifier        = Modifier.fillMaxWidth(),
-                    shape           = FieldShape,
-                    colors          = fieldColors,
-                    singleLine      = true,
-                    keyboardOptions = NameKeyboardOptions,
-                    keyboardActions = nameKeyboardActions
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            FieldBlock(label = "EMAIL") {
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    placeholder = {
-                        Text("your@email.com", color = TextSecondary, fontSize = 14.sp)
-                    },
-                    modifier        = Modifier.fillMaxWidth(),
-                    shape           = FieldShape,
-                    colors          = fieldColors,
-                    singleLine      = true,
-                    keyboardOptions = EmailKeyboardOptions,
-                    keyboardActions = emailKeyboardActions
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            FieldBlock(label = "PASSWORD") {
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    placeholder = {
-                        Text("••••••••", color = TextSecondary, fontSize = 14.sp)
-                    },
-                    modifier             = Modifier.fillMaxWidth(),
-                    shape                = FieldShape,
-                    visualTransformation = passwordTransformation,
-                    trailingIcon = {
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                imageVector        = passwordIcon,
-                                contentDescription = null,
-                                tint               = TextSecondary
-                            )
-                        }
-                    },
-                    colors          = fieldColors,
-                    singleLine      = true,
-                    keyboardOptions = PasswordKeyboardOptions,
-                    keyboardActions = passwordKeyboardActions
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            FieldBlock(label = "CONFIRM PASSWORD") {
-                OutlinedTextField(
-                    value = confirmPassword,
-                    onValueChange = { confirmPassword = it },
-                    placeholder = {
-                        Text("••••••••", color = TextSecondary, fontSize = 14.sp)
-                    },
-                    modifier             = Modifier.fillMaxWidth(),
-                    shape                = FieldShape,
-                    visualTransformation = confirmPasswordTransformation,
-                    isError              = passwordMismatch,
-                    trailingIcon = {
-                        IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
-                            Icon(
-                                imageVector        = confirmPasswordIcon,
-                                contentDescription = null,
-                                tint               = TextSecondary
-                            )
-                        }
-                    },
-                    colors          = fieldColors,
-                    singleLine      = true,
-                    keyboardOptions = ConfirmPasswordKeyboardOptions,
-                    keyboardActions = confirmPasswordKeyboardActions
-                )
-                if (passwordMismatch) {
-                    Text(
-                        text = "Passwords do not match",
-                        color = ErrorColor,
-                        fontSize = 11.sp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp)
-                    )
-                }
-            }
-
             Spacer(modifier = Modifier.height(32.dp))
 
-            Button(
-                onClick = { if (canSubmit) viewModel.signUp(name, email, password, onSuccess) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                enabled = canSubmit && !isLoading,
-                shape   = ButtonShape,
-                colors  = ButtonDefaults.buttonColors(
-                    containerColor         = PrimaryRed,
-                    disabledContainerColor = SurfaceColor,
-                    contentColor           = TextPrimary,
-                    disabledContentColor   = TextSecondary
-                )
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(color = TextPrimary, modifier = Modifier.size(24.dp))
-                } else {
+            // Error message
+            error?.let {
+                Surface(
+                    color = PrimaryRed.copy(alpha = 0.12f),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text(
-                        text = "CREATE ACCOUNT",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                        text = it,
+                        color = PrimaryRed,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(12.dp),
+                        textAlign = TextAlign.Center
                     )
                 }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // Full Name
+            FieldLabel("FULL NAME")
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it; viewModel.resetError() },
+                placeholder = { Text("John Doe", color = TextSecondary, fontSize = 14.sp) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = FieldShape,
+                colors = fieldColors,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                )
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Email
+            FieldLabel("EMAIL")
+            OutlinedTextField(
+                value = email,
+                onValueChange = { email = it; viewModel.resetError() },
+                placeholder = { Text("your@email.com", color = TextSecondary, fontSize = 14.sp) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = FieldShape,
+                colors = fieldColors,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                )
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Password
+            FieldLabel("PASSWORD")
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it; viewModel.resetError() },
+                placeholder = { Text("Min. 6 characters", color = TextSecondary, fontSize = 14.sp) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = FieldShape,
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                            contentDescription = null,
+                            tint = TextSecondary
+                        )
+                    }
+                },
+                colors = fieldColors,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Next
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) }
+                )
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Confirm Password
+            FieldLabel("CONFIRM PASSWORD")
+            OutlinedTextField(
+                value = confirmPassword,
+                onValueChange = { confirmPassword = it; viewModel.resetError() },
+                placeholder = { Text("Re-enter password", color = TextSecondary, fontSize = 14.sp) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = FieldShape,
+                isError = passwordMismatch,
+                visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                        Icon(
+                            imageVector = if (confirmPasswordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                            contentDescription = null,
+                            tint = TextSecondary
+                        )
+                    }
+                },
+                colors = fieldColors,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        if (canSubmit) viewModel.signUp(name, email, password)
+                    }
+                )
+            )
+            if (passwordMismatch) {
+                Text(
+                    text = "Passwords do not match",
+                    color = ErrorColor,
+                    fontSize = 11.sp,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(28.dp))
+
+            // Sign Up Button
+            Button(
+                onClick = { viewModel.signUp(name, email, password) },
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = PrimaryRed,
+                    disabledContainerColor = SurfaceColor
+                ),
+                enabled = canSubmit && !isLoading
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        color = TextPrimary,
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text("CREATE ACCOUNT", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                HorizontalDivider(modifier = Modifier.weight(1f), color = DividerColor, thickness = 1.dp)
-                Text(text = "  or continue with  ", color = TextSecondary, fontSize = 12.sp)
-                HorizontalDivider(modifier = Modifier.weight(1f), color = DividerColor, thickness = 1.dp)
+                HorizontalDivider(modifier = Modifier.weight(1f), color = DividerColor)
+                Text("  or  ", color = TextSecondary, fontSize = 12.sp)
+                HorizontalDivider(modifier = Modifier.weight(1f), color = DividerColor)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            SocialButton(
-                label = "Continue with Google",
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {}
-            )
+            // Google Sign In
+            OutlinedButton(
+                onClick = { viewModel.signInWithGoogle(context) },
+                modifier = Modifier.fillMaxWidth().height(54.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, DividerColor),
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = GoogleButtonColor),
+                enabled = !isLoading
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_google),
+                        contentDescription = "Google",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        "Continue with Google",
+                        color = TextPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(36.dp))
 
             Row(
                 horizontalArrangement = Arrangement.Center,
-                verticalAlignment     = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Already have an account? ",
-                    color = TextSecondary,
-                    fontSize = 13.sp
-                )
+                Text("Already have an account? ", color = TextSecondary, fontSize = 13.sp)
                 Text(
                     text = "Sign In",
                     color = PrimaryRed,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { onSignIn() }
                 )
             }
@@ -355,50 +349,15 @@ fun SignUpScreen(
 }
 
 @Composable
-private fun FieldBlock(
-    label: String,
-    content: @Composable () -> Unit
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            color = TextSecondary,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        content()
-    }
-}
-
-@Composable
-private fun SocialButton(
-    label: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    OutlinedButton(
-        onClick  = onClick,
-        modifier = modifier.height(52.dp),
-        shape    = FieldShape,
-        border   = SocialButtonBorder,
-        colors   = ButtonDefaults.outlinedButtonColors(
-            containerColor = SocialButtonColor,
-            contentColor   = TextPrimary
-        )
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text       = label,
-                fontSize   = 14.sp,
-                fontWeight = FontWeight.Bold,
-                color      = TextPrimary,
-                textAlign  = TextAlign.Center
-            )
-        }
-    }
+private fun FieldLabel(text: String) {
+    Text(
+        text = text,
+        color = TextSecondary,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 1.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+    )
 }

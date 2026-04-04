@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.droidmaster.moviereviewapp.features.auth.AuthState
 import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
@@ -34,7 +35,18 @@ fun SettingsScreen(
     authViewModel: AuthViewModel
 ) {
     var notificationsEnabled by remember { mutableStateOf(true) }
-    val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
+
+    // 1. Observe the unified authState
+    val authState by authViewModel.authState.collectAsState()
+    val isLoggedIn = authState is AuthState.Success
+
+    // 2. Handle navigation when logging out
+    LaunchedEffect(authState) {
+        if (authState is AuthState.Idle) {
+            // Pop back to the profile/home screen once logged out
+            navController.popBackStack()
+        }
+    }
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -126,7 +138,7 @@ fun SettingsScreen(
                 icon = Icons.Default.Language,
                 title = "Language",
                 subtitle = "English",
-                onClick = {},
+                onClick = { /* Open language picker */ },
                 trailing = {
                     Icon(
                         imageVector = Icons.Default.ChevronRight,
@@ -138,7 +150,7 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Logout Button
+            // Logout Button - Logic integrated with authViewModel
             if (isLoggedIn) {
                 Box(
                     modifier = Modifier
@@ -148,8 +160,8 @@ fun SettingsScreen(
                         .border(1.dp, Color(0xFF441111), RoundedCornerShape(12.dp))
                         .background(Color(0xFF1A0A0A))
                         .clickable {
-                            authViewModel.logout()
-                            navController.popBackStack()
+                            // 3. Call the standardized signOut method
+                            authViewModel.signOut()
                         },
                     contentAlignment = Alignment.Center
                 ) {

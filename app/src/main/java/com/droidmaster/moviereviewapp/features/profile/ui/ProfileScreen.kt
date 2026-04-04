@@ -15,10 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import androidx.navigation.NavController
+import coil3.compose.AsyncImage
+import com.droidmaster.moviereviewapp.features.auth.AuthState
 import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
@@ -41,21 +44,24 @@ fun ProfileScreen(
     authViewModel: AuthViewModel,
     navController: NavController
 ) {
-    val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
+    val authState by authViewModel.authState.collectAsState()
     val userProfile by viewModel.userProfile.collectAsState()
+
+    val isLoggedIn = authState is AuthState.Success
 
     Scaffold(
         containerColor = BackgroundDark,
         bottomBar = {
             BottomNavBar(navController = navController)
         }
-    ) { paddingValues -> // Explicitly handle paddingValues but skip bottom padding for floating navbar
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .background(BackgroundDark)
         ) {
-            // ── Top Bar (Always Visible) ───────────────────────────────────
+            // ── Top Bar ───────────────────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -71,6 +77,10 @@ fun ProfileScreen(
                     letterSpacing = 2.sp,
                     modifier = Modifier.weight(1f)
                 )
+
+                IconButton(onClick = { navController.navigate(Routes.EditProfileScreen) }) {
+                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = TextPrimary)
+                }
             }
 
             if (isLoggedIn) {
@@ -88,67 +98,85 @@ fun ProfileScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(96.dp)
+                                .size(100.dp)
                                 .clip(CircleShape)
                                 .background(AvatarRingGradient)
                                 .padding(3.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(CircleShape)
-                                    .background(Color(0xFF1A1A20)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = "Avatar",
-                                    tint = TextSecondary,
-                                    modifier = Modifier.size(48.dp)
+                            if (!userProfile.photoUrl.isNullOrEmpty()) {
+                                AsyncImage(
+                                    model = userProfile.photoUrl,
+                                    contentDescription = "Profile Picture",
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(CircleShape),
+                                    contentScale = ContentScale.Crop
                                 )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(CircleShape)
+                                        .background(Color(0xFF1A1A20)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Person,
+                                        contentDescription = "Avatar",
+                                        tint = TextSecondary,
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
 
                         Text(
-                            text = userProfile.name,
+                            text = userProfile.name.ifEmpty { "CineVault User" },
                             color = TextPrimary,
-                            fontSize = 20.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.5.sp
+                            letterSpacing = 1.sp
                         )
-
-                        Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
                             text = userProfile.email,
                             color = TextSecondary,
-                            fontSize = 13.sp
+                            fontSize = 14.sp
                         )
 
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        // Join Date Badge
+                        Surface(
+                            color = BgCard,
+                            shape = RoundedCornerShape(20.dp),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.CalendarToday,
-                                contentDescription = null,
-                                tint = TextSecondary,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = "Member since ${userProfile.memberSince}",
-                                color = TextSecondary,
-                                fontSize = 12.sp
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarToday,
+                                    contentDescription = null,
+                                    tint = AccentRed,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = "Joined ${userProfile.memberSince.ifEmpty { "Recently" }}",
+                                    color = TextSecondary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(32.dp))
 
                     // ── Stats Cards ───────────────────────────────────────────────
                     Row(
@@ -173,7 +201,7 @@ fun ProfileScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(32.dp))
 
                     // ── Menu Items ────────────────────────────────────────────────
                     Column(
@@ -182,69 +210,85 @@ fun ProfileScreen(
                             .padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        MenuRow(label = "Edit Profile", icon = Icons.Outlined.Person, onClick = { navController.navigate(Routes.EditProfileScreen) })
-                        MenuRow(label = "Watch History", icon = Icons.Outlined.History, onClick = { /* Navigate to History */ })
-                        
-                        Divider(color = Color.White.copy(alpha = 0.05f), thickness = 1.dp, modifier = Modifier.padding(vertical = 4.dp))
-                        
                         MenuRow(
-                            label = "Logout", 
-                            icon = Icons.AutoMirrored.Outlined.Logout, 
+                            label = "Edit Profile",
+                            icon = Icons.Outlined.Person,
+                            onClick = { navController.navigate(Routes.EditProfileScreen) }
+                        )
+                        MenuRow(
+                            label = "Watch History",
+                            icon = Icons.Outlined.History,
+                            onClick = { /* Navigate to History */ }
+                        )
+
+                        HorizontalDivider(
+                            color = Color.White.copy(alpha = 0.05f),
+                            thickness = 1.dp,
+                            modifier = Modifier.padding(vertical = 4.dp)
+                        )
+
+                        MenuRow(
+                            label = "Logout",
+                            icon = Icons.AutoMirrored.Outlined.Logout,
                             color = AccentRed,
-                            onClick = { 
-                                authViewModel.logout()
-                            }
+                            onClick = { authViewModel.signOut() }
                         )
                     }
 
-                    // Bottom Spacer to allow scrolling past floating navbar
                     Spacer(modifier = Modifier.height(100.dp))
                 }
             } else {
-                // ── Non-Logged In State ─────────────────────────────────────────
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.padding(horizontal = 40.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AccountCircle,
-                            contentDescription = null,
-                            tint = TextSecondary.copy(alpha = 0.3f),
-                            modifier = Modifier.size(100.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Join CineVault",
-                            color = TextPrimary,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Create an account to save movies, write reviews and sync your data.",
-                            color = TextSecondary,
-                            fontSize = 14.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(32.dp))
-                        Button(
-                            onClick = { navController.navigate(Routes.LoginScreen) },
-                            colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp)
-                        ) {
-                            Text("Login / Sign Up", fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(modifier = Modifier.height(80.dp))
-                    }
-                }
+                EmptyProfilePlaceholder(onLoginClick = {
+                    navController.navigate(Routes.LoginScreen)
+                })
             }
+        }
+    }
+}
+
+@Composable
+private fun EmptyProfilePlaceholder(onLoginClick: () -> Unit) {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 40.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.AccountCircle,
+                contentDescription = null,
+                tint = TextSecondary.copy(alpha = 0.2f),
+                modifier = Modifier.size(120.dp)
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = "Join CineVault",
+                color = TextPrimary,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Sign in to sync your watchlist, rate movies, and share reviews with the community.",
+                color = TextSecondary,
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                lineHeight = 22.sp
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+            Button(
+                onClick = onLoginClick,
+                colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Text("Login / Sign Up", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+            Spacer(modifier = Modifier.height(80.dp))
         }
     }
 }
@@ -259,7 +303,7 @@ private fun StatCard(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(BgCard)
             .padding(vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -269,57 +313,58 @@ private fun StatCard(
             imageVector = icon,
             contentDescription = label,
             tint = iconTint,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(24.dp)
         )
         Text(
             text = count,
             color = TextPrimary,
-            fontSize = 22.sp,
+            fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold
         )
         Text(
             text = label,
             color = TextSecondary,
-            fontSize = 12.sp
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
         )
     }
 }
 
 @Composable
 private fun MenuRow(
-    label: String, 
-    icon: ImageVector, 
+    label: String,
+    icon: ImageVector,
     color: Color = TextPrimary,
     onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(BgCard)
             .clickable { onClick() }
-            .padding(horizontal = 18.dp, vertical = 18.dp),
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = color.copy(alpha = 0.8f),
-            modifier = Modifier.size(20.dp)
+            tint = color.copy(alpha = 0.7f),
+            modifier = Modifier.size(22.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = label,
             color = color,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
         )
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
-            tint = TextSecondary.copy(alpha = 0.5f),
-            modifier = Modifier.size(18.dp)
+            tint = TextSecondary.copy(alpha = 0.3f),
+            modifier = Modifier.size(20.dp)
         )
     }
 }

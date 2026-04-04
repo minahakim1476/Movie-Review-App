@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
+import com.droidmaster.moviereviewapp.features.auth.AuthState
 import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
@@ -47,8 +48,11 @@ fun WriteReviewScreen(
     navController: NavController
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
     val movie = (uiState.movie as? Resource.Success)?.data
+
+    // 1. Observe AuthState to check if user is logged in
+    val authState by authViewModel.authState.collectAsState()
+    val isLoggedIn = authState is AuthState.Success
 
     var selectedRating by remember { mutableStateOf(0) }
     var hoveredStar    by remember { mutableStateOf(0) }
@@ -101,6 +105,7 @@ fun WriteReviewScreen(
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Poster Placeholder
                 Box(
                     modifier = Modifier
                         .size(width = 52.dp, height = 68.dp)
@@ -144,6 +149,7 @@ fun WriteReviewScreen(
             )
             Spacer(modifier = Modifier.height(16.dp))
 
+            // ── 10 Star Rating Row ────────────────────────────────────────
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -183,6 +189,7 @@ fun WriteReviewScreen(
             )
             Spacer(modifier = Modifier.height(10.dp))
 
+            // ── Review Text Field ─────────────────────────────────────────
             OutlinedTextField(
                 value = reviewText,
                 onValueChange = { if (it.length <= MAX_CHARS) reviewText = it },
@@ -223,6 +230,7 @@ fun WriteReviewScreen(
             Spacer(modifier = Modifier.height(28.dp))
         }
 
+        // ── Bottom Action Button ──────────────────────────────────────────
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -232,19 +240,19 @@ fun WriteReviewScreen(
         ) {
             Button(
                 onClick = {
-                    if (canSubmit) {
-                        if (isLoggedIn) {
-                            // Submit logic via viewModel
-                            navController.popBackStack()
-                        } else {
-                            navController.navigate(Routes.LoginScreen)
-                        }
+                    if (isLoggedIn) {
+                        // 2. Logic: If logged in, proceed with submission
+                        // viewModel.submitReview(movieId, selectedRating, reviewText)
+                        navController.popBackStack()
+                    } else {
+                        // 3. Logic: If NOT logged in, redirect to login
+                        navController.navigate(Routes.LoginScreen)
                     }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                enabled = canSubmit,
+                enabled = canSubmit, // Button stays disabled until user selects a star and types
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor         = AccentRed,

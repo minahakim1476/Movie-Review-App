@@ -20,11 +20,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
-        movieDetailsViewModel = ViewModelProvider(this)[MovieDetailsViewModel::class.java]
-        authViewModel = ViewModelProvider(this)[AuthViewModel::class.java]
-        profileViewModel = ViewModelProvider(this)[ProfileViewModel::class.java]
 
+        setupViewModels()
         enableEdgeToEdge()
         setContent {
             MovieReviewAppTheme {
@@ -36,5 +33,12 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    private fun setupViewModels(){
+        homeViewModel = ViewModelProvider(this)[HomeViewModel::class.java]
+        movieDetailsViewModel = ViewModelProvider(this)[MovieDetailsViewModel::class.java]
+        authViewModel = ViewModelProvider(this)[AuthViewModel::class.java]
+        profileViewModel = ViewModelProvider(this)[ProfileViewModel::class.java]
     }
 }
