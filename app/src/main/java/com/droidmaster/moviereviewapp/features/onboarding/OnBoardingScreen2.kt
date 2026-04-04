@@ -2,7 +2,6 @@ package com.droidmaster.moviereviewapp.features.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +10,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,22 +21,27 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.droidmaster.moviereviewapp.R
+import com.droidmaster.moviereviewapp.features.splashscreen.SplashViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
 import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
 import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
+import kotlinx.coroutines.launch
 
 @Composable
 fun OnBoardingScreen2(navController: NavController) {
+    val splashViewModel: SplashViewModel = viewModel()
+    val scope = rememberCoroutineScope()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundDark)
     ) {
-        // Background Image
         Image(
             painter = painterResource(id = R.drawable.onbording_new2),
             contentDescription = null,
@@ -46,7 +51,6 @@ fun OnBoardingScreen2(navController: NavController) {
             contentScale = ContentScale.Crop
         )
 
-        // Bottom Gradient Overlay
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -63,22 +67,20 @@ fun OnBoardingScreen2(navController: NavController) {
                 )
         )
 
-        // Top Bar
+        // Top Bar — only logo, no skip button
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Play Icon in Circle
             Box(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
                     .background(Color.Transparent)
-                    .clickable { }
                     .padding(2.dp)
                     .background(Color.Transparent, CircleShape)
             ) {
@@ -98,19 +100,6 @@ fun OnBoardingScreen2(navController: NavController) {
                     }
                 }
             }
-
-            Text(
-                text = "SKIP",
-                color = TextSecondary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                modifier = Modifier.clickable { 
-                    navController.navigate(Routes.HomeScreen) {
-                        popUpTo(Routes.onBoardingScreen1) { inclusive = true }
-                    }
-                }
-            )
         }
 
         // Content
@@ -121,7 +110,7 @@ fun OnBoardingScreen2(navController: NavController) {
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 48.dp)
         ) {
-            // Page Indicators
+            // 2 Page Indicators — second one active
             Row(
                 modifier = Modifier.padding(bottom = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -141,13 +130,6 @@ fun OnBoardingScreen2(navController: NavController) {
                         .clip(RoundedCornerShape(2.dp))
                         .background(AccentRed)
                 )
-                Box(
-                    modifier = Modifier
-                        .width(16.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(Color(0xFF2A2A2A))
-                )
             }
 
             Text(
@@ -158,9 +140,9 @@ fun OnBoardingScreen2(navController: NavController) {
                 lineHeight = 40.sp,
                 letterSpacing = (-0.5).sp
             )
-            
+
             Spacer(modifier = Modifier.height(16.dp))
-            
+
             Text(
                 text = "Share your thoughts and read reviews from a passionate community of cinephiles.",
                 color = TextSecondary,
@@ -171,9 +153,15 @@ fun OnBoardingScreen2(navController: NavController) {
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Next Button
             Button(
-                onClick = { navController.navigate(Routes.HomeScreen) },
+                onClick = {
+                    scope.launch {
+                        splashViewModel.setOnboardingCompleted()
+                    }
+                    navController.navigate(Routes.HomeScreen) {
+                        popUpTo(Routes.onBoardingScreen1) { inclusive = true }
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(64.dp),
@@ -185,7 +173,7 @@ fun OnBoardingScreen2(navController: NavController) {
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "NEXT",
+                        text = "GET STARTED",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 1.sp

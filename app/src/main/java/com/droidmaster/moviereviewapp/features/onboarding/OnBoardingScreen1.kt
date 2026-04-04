@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,22 +22,27 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.droidmaster.moviereviewapp.R
+import com.droidmaster.moviereviewapp.features.splashscreen.SplashViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
 import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
 import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
+import kotlinx.coroutines.launch
 
 @Composable
 fun OnBoardingScreen1(navController: NavController) {
+    val splashViewModel: SplashViewModel = viewModel()
+    val scope = rememberCoroutineScope()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(BackgroundDark)
     ) {
-        // Background Image
         Image(
             painter = painterResource(id = R.drawable.onbording_new1),
             contentDescription = null,
@@ -46,7 +52,6 @@ fun OnBoardingScreen1(navController: NavController) {
             contentScale = ContentScale.Crop
         )
 
-        // Bottom Gradient Overlay
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -72,18 +77,15 @@ fun OnBoardingScreen1(navController: NavController) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Play Icon in Circle
             Box(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
                     .background(Color.Transparent)
-                    .clickable { }
                     .padding(2.dp)
                     .background(Color.Transparent, CircleShape)
                     .align(Alignment.CenterVertically)
             ) {
-                // Circle border effect
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     shape = CircleShape,
@@ -107,7 +109,10 @@ fun OnBoardingScreen1(navController: NavController) {
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
-                modifier = Modifier.clickable { 
+                modifier = Modifier.clickable {
+                    scope.launch {
+                        splashViewModel.setOnboardingCompleted()
+                    }
                     navController.navigate(Routes.HomeScreen) {
                         popUpTo(Routes.onBoardingScreen1) { inclusive = true }
                     }
@@ -123,7 +128,7 @@ fun OnBoardingScreen1(navController: NavController) {
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 48.dp)
         ) {
-            // Page Indicators
+            // 2 Page Indicators
             Row(
                 modifier = Modifier.padding(bottom = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -143,13 +148,6 @@ fun OnBoardingScreen1(navController: NavController) {
                         .clip(RoundedCornerShape(2.dp))
                         .background(Color(0xFF2A2A2A))
                 )
-                Box(
-                    modifier = Modifier
-                        .width(16.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(Color(0xFF2A2A2A))
-                )
             }
 
             Text(
@@ -160,9 +158,9 @@ fun OnBoardingScreen1(navController: NavController) {
                 lineHeight = 40.sp,
                 letterSpacing = (-0.5).sp
             )
-            
+
             Spacer(modifier = Modifier.height(16.dp))
-            
+
             Text(
                 text = "Explore the latest movies, read real reviews, and find your next favorite story today.",
                 color = TextSecondary,
@@ -173,7 +171,6 @@ fun OnBoardingScreen1(navController: NavController) {
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Next Button
             Button(
                 onClick = { navController.navigate(Routes.onBoardingScreen2) },
                 modifier = Modifier

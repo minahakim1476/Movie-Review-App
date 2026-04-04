@@ -1,4 +1,4 @@
-package com.droidmaster.moviereviewapp.features.onboarding
+package com.droidmaster.moviereviewapp.features.splashscreen
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image

@@ -2,6 +2,7 @@ package com.droidmaster.moviereviewapp.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -20,7 +21,7 @@ import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.Review
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.WriteReviewScreen
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen1
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen2
-import com.droidmaster.moviereviewapp.features.onboarding.SplashScreen
+import com.droidmaster.moviereviewapp.features.splashscreen.SplashScreen
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.features.profile.ui.EditProfileScreen
 import com.droidmaster.moviereviewapp.features.profile.ui.ProfileScreen
@@ -28,15 +29,19 @@ import com.droidmaster.moviereviewapp.features.search.SearchViewModel
 import com.droidmaster.moviereviewapp.features.search.ui.SearchScreen
 import com.droidmaster.moviereviewapp.features.seemore.SeeMoreViewModel
 import com.droidmaster.moviereviewapp.features.seemore.ui.SeeMoreScreen
+import com.droidmaster.moviereviewapp.features.splashscreen.SplashViewModel
 
 @Composable
 fun AppNavigation(
     homeViewModel: HomeViewModel,
     movieDetailsViewModel: MovieDetailsViewModel,
     authViewModel: AuthViewModel,
-    profileViewModel: ProfileViewModel
+    profileViewModel: ProfileViewModel,
+    splashViewModel: SplashViewModel
 ) {
     val navController = rememberNavController()
+    val isOnboardingCompleted by splashViewModel.isOnboardingCompleted.collectAsState()
+
     NavHost(
         navController = navController,
         startDestination = Routes.SplashScreen
@@ -44,8 +49,19 @@ fun AppNavigation(
         composable<Routes.SplashScreen> {
             SplashScreen(
                 onNavigateToNext = {
-                    navController.navigate(Routes.onBoardingScreen1) {
-                        popUpTo(Routes.SplashScreen) { inclusive = true }
+                    // null means still loading from DataStore, wait
+                    if (isOnboardingCompleted == null) return@SplashScreen
+
+                    if (isOnboardingCompleted == true) {
+                        // Returning user → go straight to Home
+                        navController.navigate(Routes.HomeScreen) {
+                            popUpTo(Routes.SplashScreen) { inclusive = true }
+                        }
+                    } else {
+                        // First time user → go to Onboarding
+                        navController.navigate(Routes.onBoardingScreen1) {
+                            popUpTo(Routes.SplashScreen) { inclusive = true }
+                        }
                     }
                 }
             )
