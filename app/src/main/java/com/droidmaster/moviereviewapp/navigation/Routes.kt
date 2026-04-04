@@ -11,8 +11,6 @@ sealed class Routes {
     @Serializable
     object onBoardingScreen2 : Routes()
     @Serializable
-    object onBoardingScreen3 : Routes()
-    @Serializable
     object LoginScreen : Routes()
     @Serializable
     object SignUpScreen : Routes()

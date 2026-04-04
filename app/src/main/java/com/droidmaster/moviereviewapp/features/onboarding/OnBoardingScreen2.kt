@@ -173,7 +173,7 @@ fun OnBoardingScreen2(navController: NavController) {
 
             // Next Button
             Button(
-                onClick = { navController.navigate(Routes.onBoardingScreen3) },
+                onClick = { navController.navigate(Routes.HomeScreen) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(64.dp),

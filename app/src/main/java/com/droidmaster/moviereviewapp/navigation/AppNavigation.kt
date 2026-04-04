@@ -1,6 +1,7 @@
 package com.droidmaster.moviereviewapp.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -19,7 +20,6 @@ import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.Review
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.WriteReviewScreen
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen1
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen2
-import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen3
 import com.droidmaster.moviereviewapp.features.onboarding.SplashScreen
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.features.profile.ui.EditProfileScreen
@@ -59,9 +59,6 @@ fun AppNavigation(
             OnBoardingScreen2(navController = navController)
         }
 
-        composable<Routes.onBoardingScreen3> {
-            OnBoardingScreen3(navController = navController)
-        }
 
         composable<Routes.LoginScreen> {
             LoginScreen(
