@@ -1,5 +1,6 @@
 package com.droidmaster.moviereviewapp.features.moviedetails.ui
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +52,7 @@ fun MovieDetailsScreen(
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     var isWishlisted by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     LaunchedEffect(movieId) { viewModel.loadMovie(movieId) }
 
@@ -111,7 +114,18 @@ fun MovieDetailsScreen(
                             )
                         }
                         IconButton(
-                            onClick = {},
+                            onClick = {
+                                val movie = (uiState.movie as? Resource.Success)?.data
+                                movie?.let {
+                                    val sendIntent: Intent = Intent().apply {
+                                        action = Intent.ACTION_SEND
+                                        putExtra(Intent.EXTRA_TEXT, "Check out this movie: ${it.title}\nhttps://www.themoviedb.org/movie/${it.id}")
+                                        type = "text/plain"
+                                    }
+                                    val shareIntent = Intent.createChooser(sendIntent, null)
+                                    context.startActivity(shareIntent)
+                                }
+                            },
                             modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, tint = TextPrimary)

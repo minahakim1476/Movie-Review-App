@@ -146,9 +146,9 @@ fun WriteReviewScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                (1..5).forEach { star ->
+                (1..10).forEach { star ->
                     StarIcon(
                         star = star,
                         selectedRating = selectedRating,
@@ -281,7 +281,7 @@ private fun StarIcon(
         contentDescription = "$star stars",
         tint           = starColor,
         modifier       = Modifier
-            .size(32.dp)
+            .size(28.dp)
             .scale(scale)
             .clickable(
                 indication        = null,
@@ -291,10 +291,15 @@ private fun StarIcon(
 }
 
 private fun ratingLabel(rating: Int): String = when (rating) {
-    1 -> "Terrible 😞"
-    2 -> "Poor 🙁"
-    3 -> "Average 😐"
-    4 -> "Good 👍"
-    5 -> "Masterpiece! 🏆"
+    1 -> "Appalling 🤮"
+    2 -> "Horrible 🤢"
+    3 -> "Very Bad 😠"
+    4 -> "Bad 🙁"
+    5 -> "Average 😐"
+    6 -> "Fine 🙂"
+    7 -> "Good 👍"
+    8 -> "Very Good 😊"
+    9 -> "Great 😍"
+    10 -> "Masterpiece! 🏆"
     else -> ""
 }

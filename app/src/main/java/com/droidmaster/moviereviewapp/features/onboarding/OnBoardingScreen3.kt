@@ -99,14 +99,7 @@ fun OnBoardingScreen3(navController: NavController) {
                 }
             }
 
-            Text(
-                text = "SKIP",
-                color = TextSecondary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
-                modifier = Modifier.clickable { navController.navigate(Routes.LoginScreen) }
-            )
+            // SKIP removed for Screen 3
         }
 
         // Content

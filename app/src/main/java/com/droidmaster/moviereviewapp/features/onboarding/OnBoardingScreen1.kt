@@ -107,7 +107,11 @@ fun OnBoardingScreen1(navController: NavController) {
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp,
-                modifier = Modifier.clickable { navController.navigate(Routes.LoginScreen) }
+                modifier = Modifier.clickable { 
+                    navController.navigate(Routes.HomeScreen) {
+                        popUpTo(Routes.onBoardingScreen1) { inclusive = true }
+                    }
+                }
             )
         }
 
