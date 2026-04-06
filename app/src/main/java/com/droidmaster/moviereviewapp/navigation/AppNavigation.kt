@@ -12,6 +12,8 @@ import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.auth.ui.LoginScreen
 import com.droidmaster.moviereviewapp.features.auth.ui.SignUpScreen
 import com.droidmaster.moviereviewapp.features.watchlist.ui.FavouriteScreen
+import com.droidmaster.moviereviewapp.features.genre.GenreMoviesViewModel
+import com.droidmaster.moviereviewapp.features.genre.ui.GenreMoviesScreen
 import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.home.ui.HomeScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
@@ -51,16 +53,13 @@ fun AppNavigation(
         composable<Routes.SplashScreen> {
             SplashScreen(
                 onNavigateToNext = {
-                    // null means still loading from DataStore, wait
                     if (isOnboardingCompleted == null) return@SplashScreen
 
                     if (isOnboardingCompleted == true) {
-                        // Returning user → go straight to Home
                         navController.navigate(Routes.HomeScreen) {
                             popUpTo(Routes.SplashScreen) { inclusive = true }
                         }
                     } else {
-                        // First time user → go to Onboarding
                         navController.navigate(Routes.onBoardingScreen1) {
                             popUpTo(Routes.SplashScreen) { inclusive = true }
                         }
@@ -77,16 +76,11 @@ fun AppNavigation(
             OnBoardingScreen2(navController = navController)
         }
 
-
         composable<Routes.LoginScreen> {
             LoginScreen(
                 viewModel = authViewModel,
-                onSuccess = {
-                    navController.popBackStack()
-                },
-                onSignUp = {
-                    navController.navigate(Routes.SignUpScreen)
-                }
+                onSuccess = { navController.popBackStack() },
+                onSignUp = { navController.navigate(Routes.SignUpScreen) }
             )
         }
 
@@ -138,8 +132,8 @@ fun AppNavigation(
             MovieDetailsScreen(
                 movieId = route.id,
                 viewModel = movieDetailsViewModel,
-                watchlistViewModel = watchlistViewModel,    // ← ADD
-                authViewModel = authViewModel,              // ← ADD
+                watchlistViewModel = watchlistViewModel,
+                authViewModel = authViewModel,
                 navController = navController
             )
         }
@@ -172,6 +166,18 @@ fun AppNavigation(
                 category = route.category,
                 viewModel = seeMoreViewModel,
                 navController = navController
+            )
+        }
+
+        // ── Genre Movies Screen ───────────────────────────────────────
+        composable<Routes.GenreMoviesScreen> { backStackEntry ->
+            val route = backStackEntry.toRoute<Routes.GenreMoviesScreen>()
+            val genreMoviesViewModel: GenreMoviesViewModel = viewModel()
+            GenreMoviesScreen(
+                genreId = route.genreId,
+                genreName = route.genreName,
+                navController = navController,
+                viewModel = genreMoviesViewModel
             )
         }
     }

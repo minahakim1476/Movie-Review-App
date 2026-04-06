@@ -1,5 +1,7 @@
 package com.droidmaster.moviereviewapp.features.search.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -26,12 +29,118 @@ import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
 import com.droidmaster.moviereviewapp.ui.theme.*
 
+// ─── Genre Data Model ─────────────────────────────────────────────────────────
+data class GenreItem(
+    val id: Int,
+    val name: String,
+    val label: String,          // Short tag shown above the name
+    val imageUrl: String,       // Backdrop image from Unsplash
+    val accentColor: Color      // Unique accent color per genre
+)
+
+// ─── Real TMDB genres mapped to beautiful visuals ────────────────────────────
+private val genreList = listOf(
+    GenreItem(
+        id = 28, name = "Action", label = "ADRENALINE",
+        imageUrl = "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFFE53935)
+    ),
+    GenreItem(
+        id = 12, name = "Adventure", label = "EXPLORE",
+        imageUrl = "https://images.unsplash.com/photo-1501854140801-50d01698950b?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF43A047)
+    ),
+    GenreItem(
+        id = 16, name = "Animation", label = "IMAGINATION",
+        imageUrl = "https://images.unsplash.com/photo-1534330207526-8e81f10ec6fc?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF8E24AA)
+    ),
+    GenreItem(
+        id = 35, name = "Comedy", label = "LAUGH OUT LOUD",
+        imageUrl = "https://images.unsplash.com/photo-1527224857830-43a7acc85260?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFFFDD835)
+    ),
+    GenreItem(
+        id = 80, name = "Crime", label = "DARK STREETS",
+        imageUrl = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF546E7A)
+    ),
+    GenreItem(
+        id = 99, name = "Documentary", label = "REAL WORLD",
+        imageUrl = "https://images.unsplash.com/photo-1495020689067-958852a7765e?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF00838F)
+    ),
+    GenreItem(
+        id = 18, name = "Drama", label = "HUMAN STORIES",
+        imageUrl = "https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF5E35B1)
+    ),
+    GenreItem(
+        id = 10751, name = "Family", label = "TOGETHER",
+        imageUrl = "https://images.unsplash.com/photo-1511895426328-dc8714191011?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFFFF7043)
+    ),
+    GenreItem(
+        id = 14, name = "Fantasy", label = "OTHER WORLDS",
+        imageUrl = "https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF1E88E5)
+    ),
+    GenreItem(
+        id = 36, name = "History", label = "PAST LIVES",
+        imageUrl = "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF8D6E63)
+    ),
+    GenreItem(
+        id = 27, name = "Horror", label = "FEAR THE DARK",
+        imageUrl = "https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFFBF360C)
+    ),
+    GenreItem(
+        id = 10402, name = "Music", label = "FEEL THE BEAT",
+        imageUrl = "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFFE91E63)
+    ),
+    GenreItem(
+        id = 9648, name = "Mystery", label = "UNRAVEL IT",
+        imageUrl = "https://images.unsplash.com/photo-1519508234389-4a3cb1de1a39?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF37474F)
+    ),
+    GenreItem(
+        id = 10749, name = "Romance", label = "LOVE STORY",
+        imageUrl = "https://images.unsplash.com/photo-1518979006264-2cd464ef6a24?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFFEC407A)
+    ),
+    GenreItem(
+        id = 878, name = "Sci-Fi", label = "FUTURE & SPACE",
+        imageUrl = "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF00B0FF)
+    ),
+    GenreItem(
+        id = 53, name = "Thriller", label = "EDGE OF SEAT",
+        imageUrl = "https://images.unsplash.com/photo-1500462918059-b1a0cb512f1d?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF6D4C41)
+    ),
+    GenreItem(
+        id = 10752, name = "War", label = "SACRIFICE",
+        imageUrl = "https://images.unsplash.com/photo-1580130379624-3a069adbffc5?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFF827717)
+    ),
+    GenreItem(
+        id = 37, name = "Western", label = "WILD WEST",
+        imageUrl = "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?q=80&w=600&auto=format&fit=crop",
+        accentColor = Color(0xFFBF8F00)
+    ),
+)
+
+// ─── Screen ───────────────────────────────────────────────────────────────────
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel,
     navController: NavController
 ) {
-    var query by remember { mutableStateOf("") }
+    // Restored from ViewModel so the query survives back-navigation
+    val persistedQuery by viewModel.searchQuery.collectAsState()
+    var query by remember(persistedQuery) { mutableStateOf(persistedQuery) }
     val uiState by viewModel.uiState.collectAsState()
     val gridState = rememberLazyGridState()
 
@@ -56,10 +165,12 @@ fun SearchScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 placeholder = { Text("Search movies...", color = TextSecondary) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary) },
-                shape = RoundedCornerShape(12.dp),
+                leadingIcon = {
+                    Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary)
+                },
+                shape = RoundedCornerShape(14.dp),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = CardDark,
@@ -72,10 +183,16 @@ fun SearchScreen(
                 )
             )
 
-            // ── Results or Categories ──────────────────────────────────
+            // ── Results or Genre Categories ────────────────────────────
             if (query.isEmpty()) {
-                CategoryContent()
+                GenreCategoryContent(
+                    genres = genreList,
+                    onGenreClick = { genre ->
+                        navController.navigate(Routes.GenreMoviesScreen(genre.id, genre.name))
+                    }
+                )
             } else {
+                // ── Search Results ──────────────────────────────────────
                 if (uiState.isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(color = AccentRed)
@@ -90,19 +207,21 @@ fun SearchScreen(
                     LazyVerticalGrid(
                         state = gridState,
                         columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp),
+                        contentPadding = PaddingValues(
+                            start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp
+                        ),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         itemsIndexed(uiState.movies) { index, movie ->
-                            // Pagination trigger
-                            if (index >= uiState.movies.size - 4 && !uiState.isLoadingMore && !uiState.isEndReached) {
+                            if (index >= uiState.movies.size - 4 &&
+                                !uiState.isLoadingMore && !uiState.isEndReached
+                            ) {
                                 LaunchedEffect(uiState.movies.size) {
                                     viewModel.loadNextPage()
                                 }
                             }
-                            
                             MovieSearchCard(movie = movie) {
                                 navController.navigate(Routes.MovieDetailsScreen(movie.id))
                             }
@@ -116,7 +235,10 @@ fun SearchScreen(
                                         .padding(16.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    CircularProgressIndicator(color = AccentRed, modifier = Modifier.size(32.dp))
+                                    CircularProgressIndicator(
+                                        color = AccentRed,
+                                        modifier = Modifier.size(32.dp)
+                                    )
                                 }
                             }
                         }
@@ -127,108 +249,155 @@ fun SearchScreen(
     }
 }
 
+// ─── Genre Category Grid ──────────────────────────────────────────────────────
 @Composable
-fun CategoryContent() {
-    val categories = listOf(
-        CategoryData("NOIR", "CINÉMATOGRAPHIQUE", "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("SCI-FI", "FUTURE & SPACE", "https://images.unsplash.com/photo-1614728263952-84ea256f9679?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("HORROR", "DARK ATMOSPHERE", "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("INDIE", "AUTEURS & ORIGINALS", "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("CLASSICS", "GOLDEN AGE", "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("ACTION", "ADRENALINE", "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("ROMANCE", "EMOTION", "https://images.unsplash.com/photo-1518133910546-b6c2fb7d79e3?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("DOCS", "REAL WORLD", "https://images.unsplash.com/photo-1551269901-5c5e14c25df7?q=80&w=342&auto=format&fit=crop"),
-        CategoryData("ANIM", "IMAGINATION", "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=342&auto=format&fit=crop")
-    )
-
+private fun GenreCategoryContent(
+    genres: List<GenreItem>,
+    onGenreClick: (GenreItem) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = "CHOOSE YOUR",
-            color = Color.White,
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
-        Text(
-            text = "NARRATIVE",
-            color = Color(0xFFE9013A),
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = "Dive into curated atmospheres and cinematic depths. Every genre is a door to a different world.",
-            color = Color.White.copy(alpha = 0.6f),
-            fontSize = 14.sp,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
-        Spacer(modifier = Modifier.height(32.dp))
+        // Header
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp)
+        ) {
+            Text(
+                text = "BROWSE BY",
+                color = TextSecondary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp
+            )
+            Text(
+                text = "GENRE",
+                color = TextPrimary,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.5).sp,
+                lineHeight = 34.sp
+            )
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(AccentRed)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 100.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp, end = 16.dp, top = 4.dp, bottom = 100.dp
+            ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            items(categories) { category ->
-                CategoryCard(category)
+            items(genres) { genre ->
+                GenreCard(genre = genre, onClick = { onGenreClick(genre) })
             }
         }
     }
 }
 
+// ─── Genre Card ───────────────────────────────────────────────────────────────
 @Composable
-fun CategoryCard(category: CategoryData) {
+private fun GenreCard(genre: GenreItem, onClick: () -> Unit) {
+    var pressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else 1f,
+        animationSpec = tween(100),
+        label = "scale"
+    )
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .clickable { /* Handle Category Click */ }
+            .height(110.dp)
+            .scale(scale)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable {
+                pressed = true
+                onClick()
+            }
     ) {
+        // Background image
         AsyncImage(
-            model = category.imageUrl,
+            model = genre.imageUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
-        // Dark Overlay
+
+        // Gradient overlay — darkens from bottom, tinted with accent color
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.15f),
+                            genre.accentColor.copy(alpha = 0.55f),
+                            Color.Black.copy(alpha = 0.82f)
+                        )
                     )
                 )
         )
-        // Content
+
+        // Left accent stripe
+        Box(
+            modifier = Modifier
+                .width(4.dp)
+                .fillMaxHeight()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            genre.accentColor.copy(alpha = 0f),
+                            genre.accentColor,
+                            genre.accentColor.copy(alpha = 0.6f)
+                        )
+                    )
+                )
+        )
+
+        // Text content
         Column(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(16.dp)
+                .padding(start = 12.dp, bottom = 12.dp, end = 8.dp)
         ) {
+            // Small label tag
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = genre.accentColor.copy(alpha = 0.9f),
+                modifier = Modifier.padding(bottom = 4.dp)
+            ) {
+                Text(
+                    text = genre.label,
+                    color = Color.White,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.sp,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
+
             Text(
-                text = category.subtitle,
-                color = Color(0xFFE9013A),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            )
-            Text(
-                text = category.name,
+                text = genre.name,
                 color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Black
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.5.sp
             )
         }
     }
 }
 
-data class CategoryData(val name: String, val subtitle: String, val imageUrl: String)
-
+// ─── Movie Search Card (unchanged) ───────────────────────────────────────────
 @Composable
 fun MovieSearchCard(movie: MovieDto, onClick: () -> Unit) {
     Column(
@@ -248,7 +417,7 @@ fun MovieSearchCard(movie: MovieDto, onClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = movie.title,
+            text = movie.original_title,
             color = TextPrimary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
@@ -262,6 +431,7 @@ fun MovieSearchCard(movie: MovieDto, onClick: () -> Unit) {
     }
 }
 
+// ─── Empty State ──────────────────────────────────────────────────────────────
 @Composable
 fun EmptySearchState(isInitial: Boolean) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -281,3 +451,6 @@ fun EmptySearchState(isInitial: Boolean) {
         }
     }
 }
+
+// Keep backward-compat for CategoryData if referenced elsewhere
+data class CategoryData(val name: String, val subtitle: String, val imageUrl: String)

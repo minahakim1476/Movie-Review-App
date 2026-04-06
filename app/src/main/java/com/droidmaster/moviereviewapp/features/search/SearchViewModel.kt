@@ -3,7 +3,6 @@ package com.droidmaster.moviereviewapp.features.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.droidmaster.moviereviewapp.core.network.RetrofitHelper
-import com.droidmaster.moviereviewapp.core.network.utils.Resource
 import com.droidmaster.moviereviewapp.data.api.MovieAPI
 import com.droidmaster.moviereviewapp.data.dto.MovieDto
 import kotlinx.coroutines.Job
@@ -27,16 +26,24 @@ class SearchViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
+    // Persists the query text so the screen restores it after back-navigation
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
     private var currentQuery = ""
     private var currentPage = 1
     private var searchJob: Job? = null
 
     fun searchMovies(query: String) {
+        // Always persist the typed text immediately
+        _searchQuery.value = query
+
+        // No-op if the actual search query didn't change
         if (query == currentQuery) return
-        
+
         searchJob?.cancel()
         currentQuery = query
-        
+
         if (query.isBlank()) {
             _uiState.value = SearchUiState()
             return
@@ -46,7 +53,7 @@ class SearchViewModel : ViewModel() {
             delay(500) // Debounce
             _uiState.value = _uiState.value.copy(isLoading = true, movies = emptyList(), error = null)
             currentPage = 1
-            
+
             try {
                 val response = api.searchMovies(query, currentPage)
                 _uiState.value = SearchUiState(

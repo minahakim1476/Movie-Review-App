@@ -32,4 +32,6 @@ sealed class Routes {
     object FavouriteScreen : Routes()
     @Serializable
     data class SeeMoreScreen(val category: String) : Routes()
+    @Serializable
+    data class GenreMoviesScreen(val genreId: Int, val genreName: String) : Routes()
 }

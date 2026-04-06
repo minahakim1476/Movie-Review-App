@@ -155,7 +155,7 @@ fun MovieDetailsScreen(
                     val movie = (uiState.movie as? Resource.Success)?.data
                     Column(modifier = Modifier.padding(bottom = 4.dp)) {
                         Text(
-                            text = movie?.title?.uppercase() ?: "",
+                            text = movie?.original_title?.uppercase() ?: "",
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Black,
                             color = TextPrimary,

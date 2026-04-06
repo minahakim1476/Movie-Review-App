@@ -1,8 +1,5 @@
 package com.droidmaster.moviereviewapp.data.dto
 
-import kotlinx.serialization.Serializable
-
-
 data class MovieDetailsDto(
     val adult: Boolean,
     val backdrop_path: String,

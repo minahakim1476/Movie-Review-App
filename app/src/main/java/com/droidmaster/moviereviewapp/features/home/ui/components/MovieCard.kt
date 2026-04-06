@@ -95,7 +95,7 @@ fun MovieCard(movie: MovieDto, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(7.dp))
         Text(
-            text = movie.title,
+            text = movie.original_title,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = TextPrimary,
