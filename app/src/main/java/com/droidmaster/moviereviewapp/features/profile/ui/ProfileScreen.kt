@@ -57,6 +57,8 @@ fun ProfileScreen(
 
     var showLogoutDialog by remember { mutableStateOf(false) }
 
+    val watchlistCount by viewModel.watchlistCount.collectAsState()
+
     if (showLogoutDialog){
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
@@ -220,7 +222,7 @@ fun ProfileScreen(
                         StatCard(
                             icon = Icons.Outlined.FavoriteBorder,
                             iconTint = AccentRed,
-                            count = userProfile.watchlistCount.toString(),
+                            count = watchlistCount.toString(),   // ← was userProfile.watchlistCount.toString()
                             label = "Watchlist",
                             modifier = Modifier.weight(1f)
                         )

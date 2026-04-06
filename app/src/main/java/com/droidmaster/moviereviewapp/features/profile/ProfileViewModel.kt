@@ -2,11 +2,14 @@ package com.droidmaster.moviereviewapp.features.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.droidmaster.moviereviewapp.features.watchlist.WatchlistRepository
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
@@ -38,6 +41,13 @@ class ProfileViewModel : ViewModel() {
 
     private val _updateState = MutableStateFlow<ProfileUpdateState>(ProfileUpdateState.Idle)
     val updateState: StateFlow<ProfileUpdateState> = _updateState.asStateFlow()
+
+    private val watchlistRepository = WatchlistRepository()
+
+    val watchlistCount: StateFlow<Int> = auth.currentUser?.uid?.let { uid ->
+        watchlistRepository.getWatchlistCount(uid)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    } ?: MutableStateFlow(0)
 
     private val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser

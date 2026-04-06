@@ -11,7 +11,7 @@ import androidx.navigation.toRoute
 import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.auth.ui.LoginScreen
 import com.droidmaster.moviereviewapp.features.auth.ui.SignUpScreen
-import com.droidmaster.moviereviewapp.features.favourite.ui.FavouriteScreen
+import com.droidmaster.moviereviewapp.features.watchlist.ui.FavouriteScreen
 import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.home.ui.HomeScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
@@ -30,6 +30,7 @@ import com.droidmaster.moviereviewapp.features.search.ui.SearchScreen
 import com.droidmaster.moviereviewapp.features.seemore.SeeMoreViewModel
 import com.droidmaster.moviereviewapp.features.seemore.ui.SeeMoreScreen
 import com.droidmaster.moviereviewapp.features.splashscreen.SplashViewModel
+import com.droidmaster.moviereviewapp.features.watchlist.WatchlistViewModel
 
 @Composable
 fun AppNavigation(
@@ -37,7 +38,8 @@ fun AppNavigation(
     movieDetailsViewModel: MovieDetailsViewModel,
     authViewModel: AuthViewModel,
     profileViewModel: ProfileViewModel,
-    splashViewModel: SplashViewModel
+    splashViewModel: SplashViewModel,
+    watchlistViewModel: WatchlistViewModel
 ) {
     val navController = rememberNavController()
     val isOnboardingCompleted by splashViewModel.isOnboardingCompleted.collectAsState()
@@ -104,7 +106,7 @@ fun AppNavigation(
         }
 
         composable<Routes.HomeScreen> {
-            HomeScreen(homeViewModel, navController)
+            HomeScreen(homeViewModel, navController, watchlistViewModel, authViewModel)
         }
 
         composable<Routes.SearchScreen> {
@@ -113,7 +115,7 @@ fun AppNavigation(
         }
 
         composable<Routes.FavouriteScreen> {
-            FavouriteScreen(navController)
+            FavouriteScreen(navController, watchlistViewModel, authViewModel)
         }
 
         composable<Routes.ProfileScreen> {
@@ -136,6 +138,8 @@ fun AppNavigation(
             MovieDetailsScreen(
                 movieId = route.id,
                 viewModel = movieDetailsViewModel,
+                watchlistViewModel = watchlistViewModel,    // ← ADD
+                authViewModel = authViewModel,              // ← ADD
                 navController = navController
             )
         }

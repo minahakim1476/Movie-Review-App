@@ -42,16 +42,24 @@ import com.droidmaster.moviereviewapp.ui.theme.CardDark
 import com.droidmaster.moviereviewapp.ui.theme.StarGold
 import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
 import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
+import com.droidmaster.moviereviewapp.features.watchlist.WatchlistViewModel
+import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
+import com.droidmaster.moviereviewapp.features.auth.AuthState
 
 
 @Composable
 fun MovieDetailsScreen(
     movieId: Int,
     viewModel: MovieDetailsViewModel,
+    watchlistViewModel: WatchlistViewModel,   // ← ADD
+    authViewModel: AuthViewModel,
     navController: NavController
 ) {
     val uiState = viewModel.uiState.collectAsState().value
-    var isWishlisted by remember { mutableStateOf(false) }
+    val authState by authViewModel.authState.collectAsState()
+    val isLoggedIn = authState is AuthState.Success
+    val watchlistIds by watchlistViewModel.watchlistIds.collectAsState()
+    var isWishlisted = watchlistIds.contains(movieId)   // ← replaces the old remember { mutableStateOf(false) }
     val context = LocalContext.current
     var backButtonEnabled by remember { mutableStateOf(true) }
 
@@ -106,16 +114,6 @@ fun MovieDetailsScreen(
                         Icon(Icons.Default.ArrowBack, contentDescription = null, tint = TextPrimary)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        IconButton(
-                            onClick = { isWishlisted = !isWishlisted },
-                            modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape)
-                        ) {
-                            Icon(
-                                imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = null,
-                                tint = if (isWishlisted) AccentRed else TextPrimary
-                            )
-                        }
                         IconButton(
                             onClick = {
                                 val movie = (uiState.movie as? Resource.Success)?.data
@@ -219,10 +217,15 @@ fun MovieDetailsScreen(
                     Text("Rate Now", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
                 IconButton(
-                    onClick = { isWishlisted = !isWishlisted },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .background(CardDark, RoundedCornerShape(14.dp))
+                    onClick = {
+                        val movie = (uiState.movie as? Resource.Success)?.data
+                        movie?.let {
+                            watchlistViewModel.toggleWatchlist(it, isLoggedIn) {
+                                navController.navigate(Routes.LoginScreen)
+                            }
+                        }
+                    },
+                    modifier = Modifier.size(48.dp).background(CardDark, RoundedCornerShape(14.dp))
                 ) {
                     Icon(
                         imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,

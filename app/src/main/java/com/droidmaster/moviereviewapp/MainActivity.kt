@@ -10,6 +10,7 @@ import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.features.splashscreen.SplashViewModel
+import com.droidmaster.moviereviewapp.features.watchlist.WatchlistViewModel
 import com.droidmaster.moviereviewapp.navigation.AppNavigation
 import com.droidmaster.moviereviewapp.ui.theme.MovieReviewAppTheme
 
@@ -18,7 +19,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var movieDetailsViewModel: MovieDetailsViewModel
     private lateinit var authViewModel: AuthViewModel
     private lateinit var profileViewModel: ProfileViewModel
-    private lateinit var splashViewModel: SplashViewModel  // ADD THIS
+    private lateinit var splashViewModel: SplashViewModel
+    private lateinit var watchlistViewModel: WatchlistViewModel   // ← ADD
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,7 +33,8 @@ class MainActivity : ComponentActivity() {
                     movieDetailsViewModel = movieDetailsViewModel,
                     authViewModel = authViewModel,
                     profileViewModel = profileViewModel,
-                    splashViewModel = splashViewModel  // ADD THIS
+                    splashViewModel = splashViewModel,
+                    watchlistViewModel = watchlistViewModel          // ← ADD
                 )
             }
         }
@@ -42,6 +45,7 @@ class MainActivity : ComponentActivity() {
         movieDetailsViewModel = ViewModelProvider(this)[MovieDetailsViewModel::class.java]
         authViewModel = ViewModelProvider(this)[AuthViewModel::class.java]
         profileViewModel = ViewModelProvider(this)[ProfileViewModel::class.java]
-        splashViewModel = ViewModelProvider(this)[SplashViewModel::class.java]  // ADD THIS
+        splashViewModel = ViewModelProvider(this)[SplashViewModel::class.java]
+        watchlistViewModel = ViewModelProvider(this)[WatchlistViewModel::class.java]  // ← ADD
     }
 }

@@ -54,8 +54,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
+import com.droidmaster.moviereviewapp.features.auth.AuthState
+import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.home.HomeViewModel
 import com.droidmaster.moviereviewapp.features.home.ui.components.MovieSection
+import com.droidmaster.moviereviewapp.features.watchlist.WatchlistViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
@@ -71,11 +74,16 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     viewModel: HomeViewModel,
     navController: NavController,
+    watchlistViewModel: WatchlistViewModel,  // ← ADD
+    authViewModel: AuthViewModel,
     userName: String = "Marwan Farouk"
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     val heroMovie = (uiState.nowPlaying as? Resource.Success)?.data?.movieList?.firstOrNull()
     val context = LocalContext.current
+    val authState by authViewModel.authState.collectAsState()
+    val isLoggedIn = authState is AuthState.Success
+    val watchlistIds by watchlistViewModel.watchlistIds.collectAsState()
     
     // Refreshing state logic
     var isRefreshing by remember { mutableStateOf(false) }
@@ -283,21 +291,6 @@ fun HomeScreen(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text("View Details", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                }
-                                OutlinedButton(
-                                    onClick = {},
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                                    border = BorderStroke(1.dp, Color(0x55FFFFFF))
-                                ) {
-                                    Icon(
-                                        Icons.Default.Bookmark,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text("Watchlist", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                                 }
                             }
                         }
