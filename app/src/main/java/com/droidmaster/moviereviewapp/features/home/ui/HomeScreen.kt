@@ -74,17 +74,13 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     viewModel: HomeViewModel,
     navController: NavController,
-    watchlistViewModel: WatchlistViewModel,  // ← ADD
     authViewModel: AuthViewModel,
-    userName: String = "Marwan Farouk"
 ) {
     val uiState = viewModel.uiState.collectAsState().value
     val heroMovie = (uiState.nowPlaying as? Resource.Success)?.data?.movieList?.firstOrNull()
     val context = LocalContext.current
-    val authState by authViewModel.authState.collectAsState()
-    val isLoggedIn = authState is AuthState.Success
-    val watchlistIds by watchlistViewModel.watchlistIds.collectAsState()
-    
+    val userName = authViewModel.currentUser?.displayName ?: "CineValut User"
+
     // Refreshing state logic
     var isRefreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -191,7 +187,7 @@ fun HomeScreen(
                                     letterSpacing = 1.sp
                                 )
                                 Text(
-                                    userName,
+                                    if (userName.length > 15) "${userName.substring(0 , 15)}..." else userName,
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Black,
                                     color = TextPrimary,
@@ -331,7 +327,7 @@ fun HomeScreen(
                     )
                 }
 
-                item { Spacer(Modifier.height(100.dp)) }
+                item { Spacer(Modifier.height(25.dp)) }
             }
         }
     }

@@ -106,7 +106,7 @@ fun AppNavigation(
         }
 
         composable<Routes.HomeScreen> {
-            HomeScreen(homeViewModel, navController, watchlistViewModel, authViewModel)
+            HomeScreen(homeViewModel, navController, authViewModel)
         }
 
         composable<Routes.SearchScreen> {
