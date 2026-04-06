@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -169,6 +170,18 @@ fun SearchScreen(
                 placeholder = { Text("Search movies...", color = TextSecondary) },
                 leadingIcon = {
                     Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary)
+                },
+                trailingIcon = {
+                    if (query.isNotEmpty()){
+                        IconButton(
+                            onClick = {
+                                query = ""
+                                viewModel.searchMovies("")
+                            }
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = null, tint = TextSecondary)
+                        }
+                    }
                 },
                 shape = RoundedCornerShape(14.dp),
                 singleLine = true,
