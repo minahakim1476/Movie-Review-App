@@ -1,5 +1,6 @@
 package com.droidmaster.moviereviewapp.features.profile.ui
 
+import android.app.Activity
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
@@ -26,7 +28,11 @@ import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.profile.ProfileViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
+import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
+import com.droidmaster.moviereviewapp.ui.theme.CardDark
+import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
+import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 private val BgCard        = Color(0xFF141418)
@@ -48,6 +54,35 @@ fun ProfileScreen(
     val userProfile by viewModel.userProfile.collectAsState()
 
     val isLoggedIn = authState is AuthState.Success
+
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
+    if (showLogoutDialog){
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text(text = "Logout", color = TextPrimary, fontWeight = FontWeight.Bold) },
+            text = { Text(text = "Are you sure you want to logout?", color = TextSecondary) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        authViewModel.signOut()
+                        showLogoutDialog = false
+                    }
+                ) {
+                    Text(text = "Logout", color = AccentRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showLogoutDialog = false }
+                ) {
+                    Text(text = "Cancel", color = TextPrimary)
+                }
+            },
+            containerColor = CardDark,
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
 
     Scaffold(
         containerColor = BackgroundDark,
@@ -78,9 +113,6 @@ fun ProfileScreen(
                     modifier = Modifier.weight(1f)
                 )
 
-                IconButton(onClick = { navController.navigate(Routes.EditProfileScreen) }) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = TextPrimary)
-                }
             }
 
             if (isLoggedIn) {
@@ -215,23 +247,14 @@ fun ProfileScreen(
                             icon = Icons.Outlined.Person,
                             onClick = { navController.navigate(Routes.EditProfileScreen) }
                         )
-                        MenuRow(
-                            label = "Watch History",
-                            icon = Icons.Outlined.History,
-                            onClick = { /* Navigate to History */ }
-                        )
-
-                        HorizontalDivider(
-                            color = Color.White.copy(alpha = 0.05f),
-                            thickness = 1.dp,
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        )
 
                         MenuRow(
                             label = "Logout",
                             icon = Icons.AutoMirrored.Outlined.Logout,
                             color = AccentRed,
-                            onClick = { authViewModel.signOut() }
+                            onClick = {
+                                showLogoutDialog = true
+                            }
                         )
                     }
 

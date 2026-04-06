@@ -1,10 +1,14 @@
 package com.droidmaster.moviereviewapp.features.profile
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -18,6 +22,13 @@ data class UserProfile(
     val reviewsCount: Int = 0
 )
 
+sealed class ProfileUpdateState {
+    object Idle : ProfileUpdateState()
+    object Loading : ProfileUpdateState()
+    object Success : ProfileUpdateState()
+    data class Error(val message: String) : ProfileUpdateState()
+}
+
 class ProfileViewModel : ViewModel() {
 
     private val auth = FirebaseAuth.getInstance()
@@ -25,7 +36,9 @@ class ProfileViewModel : ViewModel() {
     private val _userProfile = MutableStateFlow(UserProfile())
     val userProfile: StateFlow<UserProfile> = _userProfile.asStateFlow()
 
-    // Auth state listener — updates profile whenever auth changes
+    private val _updateState = MutableStateFlow<ProfileUpdateState>(ProfileUpdateState.Idle)
+    val updateState: StateFlow<ProfileUpdateState> = _updateState.asStateFlow()
+
     private val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
         val user = firebaseAuth.currentUser
         if (user != null) {
@@ -35,10 +48,10 @@ class ProfileViewModel : ViewModel() {
             } else ""
 
             _userProfile.value = UserProfile(
-                name         = user.displayName ?: "",
-                email        = user.email ?: "",
-                photoUrl     = user.photoUrl?.toString(),
-                memberSince  = dateStr,
+                name           = user.displayName ?: "",
+                email          = user.email ?: "",
+                photoUrl       = user.photoUrl?.toString(),
+                memberSince    = dateStr,
                 watchlistCount = 0,
                 reviewsCount   = 0
             )
@@ -56,7 +69,35 @@ class ProfileViewModel : ViewModel() {
         auth.removeAuthStateListener(authListener)
     }
 
-    fun updateProfile(name: String, email: String) {
-        _userProfile.value = _userProfile.value.copy(name = name, email = email)
+    fun updateProfile(name: String) {
+        val user = auth.currentUser ?: run {
+            _updateState.value = ProfileUpdateState.Error("Not logged in")
+            return
+        }
+
+        if (name.isBlank()) {
+            _updateState.value = ProfileUpdateState.Error("Name cannot be empty")
+            return
+        }
+
+        viewModelScope.launch {
+            _updateState.value = ProfileUpdateState.Loading
+            try {
+                val profileUpdate = UserProfileChangeRequest.Builder()
+                    .setDisplayName(name.trim())
+                    .build()
+                user.updateProfile(profileUpdate).await()
+
+                // Update local state immediately so UI reflects change
+                _userProfile.value = _userProfile.value.copy(name = name.trim())
+                _updateState.value = ProfileUpdateState.Success
+            } catch (e: Exception) {
+                _updateState.value = ProfileUpdateState.Error(e.message ?: "Update failed")
+            }
+        }
+    }
+
+    fun resetUpdateState() {
+        _updateState.value = ProfileUpdateState.Idle
     }
 }
