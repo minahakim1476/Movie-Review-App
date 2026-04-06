@@ -312,7 +312,13 @@ fun MovieDetailsScreen(
         }
 
         // ── Recommendations ───────────────────────────────────────
-        val recs = (uiState.recommendations as? Resource.Success)?.data?.results
+        val recs = (uiState.recommendations as? Resource.Success)?.data?.results?.filter {
+            !it.adult &&
+                    it.original_language != "ja" &&
+                    it.original_language != "ko" &&
+                    it.original_language != "es" &&
+                    it.original_language != "cn"
+        }
         if (!recs.isNullOrEmpty()) {
             item {
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {

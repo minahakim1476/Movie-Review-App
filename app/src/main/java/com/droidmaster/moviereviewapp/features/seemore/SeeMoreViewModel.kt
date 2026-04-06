@@ -14,8 +14,8 @@ import kotlinx.coroutines.launch
 sealed class SeeMoreUiState {
     object Loading : SeeMoreUiState()
     data class Success(
-        val movies: List<MovieDto>, 
-        val isLoadingMore: Boolean = false, 
+        val movies: List<MovieDto>,
+        val isLoadingMore: Boolean = false,
         val isEndReached: Boolean = false
     ) : SeeMoreUiState()
     data class Error(val message: String) : SeeMoreUiState()
@@ -33,7 +33,7 @@ class SeeMoreViewModel : ViewModel() {
 
     fun loadMovies(category: String) {
         if (isEndReached) return
-        
+
         val currentState = _uiState.value
         if (currentState is SeeMoreUiState.Success && currentState.isLoadingMore) return
 
@@ -48,7 +48,7 @@ class SeeMoreViewModel : ViewModel() {
                 val response = fetchMoviesByCategory(category, currentPage)
                 allMovies.addAll(response.movieList)
                 isEndReached = currentPage >= response.total_pages
-                
+
                 _uiState.value = SeeMoreUiState.Success(
                     movies = allMovies.toList(),
                     isLoadingMore = false,

@@ -51,19 +51,28 @@ class SearchViewModel : ViewModel() {
 
         searchJob = viewModelScope.launch {
             delay(500) // Debounce
-            _uiState.value = _uiState.value.copy(isLoading = true, movies = emptyList(), error = null)
+            _uiState.value =
+                _uiState.value.copy(isLoading = true, movies = emptyList(), error = null)
             currentPage = 1
 
             try {
                 val response = api.searchMovies(query, currentPage)
+                val movieList = response.movieList.filter {
+                    !it.adult &&
+                            it.original_language != "ja" &&
+                            it.original_language != "ko" &&
+                            it.original_language != "es" &&
+                            it.original_language != "cn"
+                }
                 _uiState.value = SearchUiState(
-                    movies = response.movieList,
+                    movies = movieList,
                     isLoading = false,
                     isEndReached = currentPage >= response.total_pages
                 )
                 currentPage++
             } catch (e: Exception) {
-                _uiState.value = SearchUiState(error = e.message ?: "Unknown error", isLoading = false)
+                _uiState.value =
+                    SearchUiState(error = e.message ?: "Unknown error", isLoading = false)
             }
         }
     }
@@ -75,7 +84,13 @@ class SearchViewModel : ViewModel() {
             _uiState.value = _uiState.value.copy(isLoadingMore = true)
             try {
                 val response = api.searchMovies(currentQuery, currentPage)
-                val updatedList = _uiState.value.movies + response.movieList
+                val updatedList = (_uiState.value.movies + response.movieList).filter {
+                    !it.adult &&
+                            it.original_language != "ja" &&
+                            it.original_language != "ko" &&
+                            it.original_language != "es" &&
+                            it.original_language != "cn"
+                }
                 _uiState.value = _uiState.value.copy(
                     movies = updatedList,
                     isLoadingMore = false,

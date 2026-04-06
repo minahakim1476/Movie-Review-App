@@ -77,7 +77,7 @@ fun RecommendationCard(movie: RecommendationModel, onClick: (Int) -> Unit) {
         }
         Spacer(Modifier.height(5.dp))
         Text(
-            text = movie.title,
+            text = if (movie.original_language == "ar") movie.original_title!! else movie.title,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             color = TextPrimary,

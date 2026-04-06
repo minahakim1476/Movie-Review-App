@@ -6,11 +6,18 @@ import okhttp3.OkHttpClient
 object AuthInterceptor {
     val interceptor = Interceptor { chain ->
         val original = chain.request()
-        val url = original.url.newBuilder()
+        val urlBuilder = original.url.newBuilder()
             .addQueryParameter("include_adult", "false")
-            .addQueryParameter("certification_country", "US")
-            .addQueryParameter("certification.lte", "PG-13")  // only works on /discover endpoint
-            .build()
+
+        // Certification + genre filter only works on /discover endpoint
+        val path = original.url.encodedPath
+        if (path.contains("/discover/") || path.contains("/search/")) {
+            urlBuilder
+                .addQueryParameter("certification_country", "US")
+                .addQueryParameter("certification.lte", "PG-13")
+        }
+
+        val url = urlBuilder.build()
 
         val request = original.newBuilder()
             .url(url)
