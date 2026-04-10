@@ -49,7 +49,10 @@ private val FieldShape        = RoundedCornerShape(12.dp)
 fun SignUpScreen(
     viewModel: AuthViewModel,
     onSuccess: () -> Unit,
-    onSignIn: () -> Unit
+    onSignIn: () -> Unit,
+    // Called after updateProfile + reload complete so ProfileViewModel
+    // can refresh and show the correct display name immediately
+    onProfileReady: () -> Unit = {}
 ) {
     val authState by viewModel.authState.collectAsState()
     val context = LocalContext.current
@@ -248,7 +251,7 @@ fun SignUpScreen(
                 keyboardActions = KeyboardActions(
                     onDone = {
                         focusManager.clearFocus()
-                        if (canSubmit) viewModel.signUp(name, email, password)
+                        if (canSubmit) viewModel.signUp(name, email, password, onProfileReady)
                     }
                 )
             )
@@ -265,7 +268,7 @@ fun SignUpScreen(
 
             // Sign Up Button
             Button(
-                onClick = { viewModel.signUp(name, email, password) },
+                onClick = { viewModel.signUp(name, email, password, onProfileReady) },
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(

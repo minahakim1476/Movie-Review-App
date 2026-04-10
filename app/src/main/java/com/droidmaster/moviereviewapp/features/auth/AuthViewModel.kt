@@ -20,10 +20,10 @@ import kotlinx.coroutines.tasks.await
 
 // ── Auth State ────────────────────────────────────────────────────
 sealed class AuthState {
-    object Idle : AuthState()
+    object Idle    : AuthState()
     object Loading : AuthState()
     data class Success(val user: FirebaseUser) : AuthState()
-    data class Error(val message: String) : AuthState()
+    data class Error(val message: String)      : AuthState()
 }
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
@@ -62,7 +62,14 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ── Email / Password Sign Up ──────────────────────────────────
-    fun signUp(name: String, email: String, password: String) {
+    // onProfileReady is invoked AFTER updateProfile + reload complete,
+    // so any observer (e.g. ProfileViewModel) can refresh at the right time.
+    fun signUp(
+        name: String,
+        email: String,
+        password: String,
+        onProfileReady: () -> Unit = {}
+    ) {
         if (name.isBlank() || email.isBlank() || password.isBlank()) {
             _authState.value = AuthState.Error("Please fill in all fields")
             return
@@ -76,12 +83,24 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val result = auth.createUserWithEmailAndPassword(email, password).await()
                 result.user?.let { user ->
-                    // Update display name
+                    // 1. Set the display name on Firebase
                     val profileUpdate = UserProfileChangeRequest.Builder()
                         .setDisplayName(name)
                         .build()
                     user.updateProfile(profileUpdate).await()
-                    _authState.value = AuthState.Success(user)
+
+                    // 2. Force-reload so the local FirebaseUser reflects the
+                    //    new displayName before anyone reads it
+                    user.reload().await()
+
+                    // 3. Emit success with the freshest user reference
+                    val refreshedUser = auth.currentUser ?: user
+                    _authState.value = AuthState.Success(refreshedUser)
+
+                    // 4. Notify caller that the profile is fully ready —
+                    //    ProfileViewModel can now read displayName correctly
+                    onProfileReady()
+
                 } ?: run {
                     _authState.value = AuthState.Error("Sign up failed")
                 }

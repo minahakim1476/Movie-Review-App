@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.droidmaster.moviereviewapp.features.watchlist.WatchlistRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,25 +50,12 @@ class ProfileViewModel : ViewModel() {
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
     } ?: MutableStateFlow(0)
 
+    // ── Auth state listener ───────────────────────────────────────
+    // This fires on sign-in and sign-out, but NOT on profile updates.
+    // That is why we also expose refreshUserProfile() to be called
+    // explicitly after updateProfile() completes in AuthViewModel.
     private val authListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
-        val user = firebaseAuth.currentUser
-        if (user != null) {
-            val creationTime = user.metadata?.creationTimestamp ?: 0L
-            val dateStr = if (creationTime > 0) {
-                SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date(creationTime))
-            } else ""
-
-            _userProfile.value = UserProfile(
-                name           = user.displayName ?: "",
-                email          = user.email ?: "",
-                photoUrl       = user.photoUrl?.toString(),
-                memberSince    = dateStr,
-                watchlistCount = 0,
-                reviewsCount   = 0
-            )
-        } else {
-            _userProfile.value = UserProfile()
-        }
+        loadProfileFrom(firebaseAuth.currentUser)
     }
 
     init {
@@ -79,6 +67,36 @@ class ProfileViewModel : ViewModel() {
         auth.removeAuthStateListener(authListener)
     }
 
+    // ── Called by AuthViewModel after sign-up + updateProfile ─────
+    // Firebase's AuthStateListener does NOT fire when only the display
+    // name changes, so we must pull the latest user explicitly.
+    fun refreshUserProfile() {
+        loadProfileFrom(auth.currentUser)
+    }
+
+    // ── Internal helper ───────────────────────────────────────────
+    private fun loadProfileFrom(user: FirebaseUser?) {
+        if (user == null) {
+            _userProfile.value = UserProfile()
+            return
+        }
+
+        val creationTime = user.metadata?.creationTimestamp ?: 0L
+        val dateStr = if (creationTime > 0) {
+            SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date(creationTime))
+        } else ""
+
+        _userProfile.value = UserProfile(
+            name        = user.displayName ?: "",
+            email       = user.email ?: "",
+            photoUrl    = user.photoUrl?.toString(),
+            memberSince = dateStr,
+            watchlistCount = 0,
+            reviewsCount   = 0
+        )
+    }
+
+    // ── Update display name ───────────────────────────────────────
     fun updateProfile(name: String) {
         val user = auth.currentUser ?: run {
             _updateState.value = ProfileUpdateState.Error("Not logged in")
@@ -98,7 +116,8 @@ class ProfileViewModel : ViewModel() {
                     .build()
                 user.updateProfile(profileUpdate).await()
 
-                // Update local state immediately so UI reflects change
+                // Immediately reflect the change locally without waiting for
+                // the AuthStateListener (which won't fire for profile updates)
                 _userProfile.value = _userProfile.value.copy(name = name.trim())
                 _updateState.value = ProfileUpdateState.Success
             } catch (e: Exception) {
