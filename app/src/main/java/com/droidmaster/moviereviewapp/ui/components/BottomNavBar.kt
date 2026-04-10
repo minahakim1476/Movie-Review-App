@@ -48,7 +48,7 @@ fun BottomNavBar(navController: NavController) {
         BottomNavItem("Profile", "https://storage.googleapis.com/tagjs-prod.appspot.com/v1/DIsoRqs6MD/yvmvvc9h_expires_30_days.png", Routes.ProfileScreen::class, Routes.ProfileScreen)
     )
 
-    // Floating wrapper: Transparent container, allows home screen content to show through
+    // Floating wrapper: Transparent container, allows background content to show through
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -63,16 +63,15 @@ fun BottomNavBar(navController: NavController) {
                 .fillMaxWidth(0.9f) // Pill width
                 .height(64.dp)
                 .shadow(
-                    elevation = 16.dp,
-                    shape = RoundedCornerShape(32.dp),
-                    spotColor = Color.Black.copy(alpha = 0.5f)
+                    elevation = 0.dp, // Removed shadow for complete transparency
+                    shape = RoundedCornerShape(32.dp)
                 )
                 .clip(RoundedCornerShape(32.dp))
                 .background(
-                    color = Color(0x991A1A1A) // Glass effect: semi-transparent (~60% alpha)
+                    color = Color.Transparent // "no coloer" in the back of nav bar
                 )
                 .border(
-                    width = 0.5.dp,
+                    width = 1.dp,
                     color = Color.White.copy(alpha = 0.15f),
                     shape = RoundedCornerShape(32.dp)
                 )

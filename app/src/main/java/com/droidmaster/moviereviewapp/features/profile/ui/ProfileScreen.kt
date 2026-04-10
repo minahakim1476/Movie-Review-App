@@ -36,10 +36,6 @@ import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 private val BgCard        = Color(0xFF141418)
-private val AccentRed     = Color(0xFFE53935)
-private val TextPrimary   = Color(0xFFFFFFFF)
-private val TextSecondary = Color(0xFF9E9E9E)
-
 private val AvatarRingGradient = Brush.sweepGradient(
     listOf(AccentRed, Color(0xFF880000), AccentRed)
 )
@@ -87,185 +83,192 @@ fun ProfileScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundDark,
-        bottomBar = {
-            BottomNavBar(navController = navController)
-        }
+        containerColor = BackgroundDark
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .background(BackgroundDark)
-        ) {
-            // ── Top Bar ───────────────────────────────────
-            Row(
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxSize()
+                    .padding(top = paddingValues.calculateTopPadding())
+                    .background(BackgroundDark)
             ) {
-                Text(
-                    text = "PROFILE",
-                    color = TextPrimary,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 2.sp,
-                    modifier = Modifier.weight(1f)
-                )
-
-            }
-
-            if (isLoggedIn) {
-                Column(
+                // ── Top Bar ───────────────────────────────────
+                Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "PROFILE",
+                        color = TextPrimary,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 2.sp,
+                        modifier = Modifier.weight(1f)
+                    )
 
-                    // ── Avatar + Info ─────────────────────────────────────────────
+                }
+
+                if (isLoggedIn) {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(100.dp)
-                                .clip(CircleShape)
-                                .background(AvatarRingGradient)
-                                .padding(3.dp),
-                            contentAlignment = Alignment.Center
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // ── Avatar + Info ─────────────────────────────────────────────
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            if (!userProfile.photoUrl.isNullOrEmpty()) {
-                                AsyncImage(
-                                    model = userProfile.photoUrl,
-                                    contentDescription = "Profile Picture",
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(CircleShape),
-                                    contentScale = ContentScale.Crop
-                                )
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .clip(CircleShape)
-                                        .background(Color(0xFF1A1A20)),
-                                    contentAlignment = Alignment.Center
+                            Box(
+                                modifier = Modifier
+                                    .size(100.dp)
+                                    .clip(CircleShape)
+                                    .background(AvatarRingGradient)
+                                    .padding(3.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (!userProfile.photoUrl.isNullOrEmpty()) {
+                                    AsyncImage(
+                                        model = userProfile.photoUrl,
+                                        contentDescription = "Profile Picture",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape)
+                                            .background(Color(0xFF1A1A20)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Person,
+                                            contentDescription = "Avatar",
+                                            tint = TextSecondary,
+                                            modifier = Modifier.size(48.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Text(
+                                text = userProfile.name.ifEmpty { "CineVault User" },
+                                color = TextPrimary,
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.sp
+                            )
+
+                            Text(
+                                text = userProfile.email,
+                                color = TextSecondary,
+                                fontSize = 14.sp
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            // Join Date Badge
+                            Surface(
+                                color = BgCard,
+                                shape = RoundedCornerShape(20.dp),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Person,
-                                        contentDescription = "Avatar",
-                                        tint = TextSecondary,
-                                        modifier = Modifier.size(48.dp)
+                                        imageVector = Icons.Outlined.CalendarToday,
+                                        contentDescription = null,
+                                        tint = AccentRed,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = "Joined ${userProfile.memberSince.ifEmpty { "Recently" }}",
+                                        color = TextSecondary,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium
                                     )
                                 }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(32.dp))
 
-                        Text(
-                            text = userProfile.name.ifEmpty { "CineVault User" },
-                            color = TextPrimary,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.sp
-                        )
-
-                        Text(
-                            text = userProfile.email,
-                            color = TextSecondary,
-                            fontSize = 14.sp
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Join Date Badge
-                        Surface(
-                            color = BgCard,
-                            shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
+                        // ── Stats Cards ───────────────────────────────────────────────
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.CalendarToday,
-                                    contentDescription = null,
-                                    tint = AccentRed,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = "Joined ${userProfile.memberSince.ifEmpty { "Recently" }}",
-                                    color = TextSecondary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
+                            StatCard(
+                                icon = Icons.Outlined.FavoriteBorder,
+                                iconTint = AccentRed,
+                                count = watchlistCount.toString(),
+                                label = "Watchlist",
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatCard(
+                                icon = Icons.Outlined.ChatBubbleOutline,
+                                iconTint = AccentRed,
+                                count = userProfile.reviewsCount.toString(),
+                                label = "Reviews",
+                                modifier = Modifier.weight(1f)
+                            )
                         }
+
+                        Spacer(modifier = Modifier.height(32.dp))
+
+                        // ── Menu Items ────────────────────────────────────────────────
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            MenuRow(
+                                label = "Edit Profile",
+                                icon = Icons.Outlined.Person,
+                                onClick = { navController.navigate(Routes.EditProfileScreen) }
+                            )
+
+                            MenuRow(
+                                label = "Logout",
+                                icon = Icons.AutoMirrored.Outlined.Logout,
+                                color = AccentRed,
+                                onClick = {
+                                    showLogoutDialog = true
+                                }
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(110.dp))
                     }
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // ── Stats Cards ───────────────────────────────────────────────
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        StatCard(
-                            icon = Icons.Outlined.FavoriteBorder,
-                            iconTint = AccentRed,
-                            count = watchlistCount.toString(),   // ← was userProfile.watchlistCount.toString()
-                            label = "Watchlist",
-                            modifier = Modifier.weight(1f)
-                        )
-                        StatCard(
-                            icon = Icons.Outlined.ChatBubbleOutline,
-                            iconTint = AccentRed,
-                            count = userProfile.reviewsCount.toString(),
-                            label = "Reviews",
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    // ── Menu Items ────────────────────────────────────────────────
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        MenuRow(
-                            label = "Edit Profile",
-                            icon = Icons.Outlined.Person,
-                            onClick = { navController.navigate(Routes.EditProfileScreen) }
-                        )
-
-                        MenuRow(
-                            label = "Logout",
-                            icon = Icons.AutoMirrored.Outlined.Logout,
-                            color = AccentRed,
-                            onClick = {
-                                showLogoutDialog = true
-                            }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(100.dp))
+                } else {
+                    EmptyProfilePlaceholder(onLoginClick = {
+                        navController.navigate(Routes.LoginScreen)
+                    })
                 }
-            } else {
-                EmptyProfilePlaceholder(onLoginClick = {
-                    navController.navigate(Routes.LoginScreen)
-                })
+            }
+
+            // Floating Bottom NavBar
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+            ) {
+                BottomNavBar(navController = navController)
             }
         }
     }

@@ -146,117 +146,124 @@ fun SearchScreen(
     val gridState = rememberLazyGridState()
 
     Scaffold(
-        bottomBar = {
-            BottomNavBar(navController = navController)
-        },
         containerColor = BackgroundDark
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
-                .background(BackgroundDark)
-        ) {
-            // ── Search Bar ──────────────────────────────────────────────
-            OutlinedTextField(
-                value = query,
-                onValueChange = {
-                    query = it
-                    viewModel.searchMovies(it)
-                },
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                placeholder = { Text("Search movies...", color = TextSecondary) },
-                leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary)
-                },
-                trailingIcon = {
-                    if (query.isNotEmpty()){
-                        IconButton(
-                            onClick = {
-                                query = ""
-                                viewModel.searchMovies("")
-                            }
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = null, tint = TextSecondary)
-                        }
-                    }
-                },
-                shape = RoundedCornerShape(14.dp),
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = CardDark,
-                    unfocusedContainerColor = CardDark,
-                    focusedBorderColor = AccentRed,
-                    unfocusedBorderColor = Color.Transparent,
-                    cursorColor = AccentRed,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary
-                )
-            )
-
-            // ── Results or Genre Categories ────────────────────────────
-            if (query.isEmpty()) {
-                GenreCategoryContent(
-                    genres = genreList,
-                    onGenreClick = { genre ->
-                        navController.navigate(Routes.GenreMoviesScreen(genre.id, genre.name))
-                    }
-                )
-            } else {
-                // ── Search Results ──────────────────────────────────────
-                if (uiState.isLoading) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = AccentRed)
-                    }
-                } else if (uiState.error != null) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(text = "Error: ${uiState.error}", color = Color.Red)
-                    }
-                } else if (uiState.movies.isEmpty()) {
-                    EmptySearchState(false)
-                } else {
-                    LazyVerticalGrid(
-                        state = gridState,
-                        columns = GridCells.Fixed(2),
-                        contentPadding = PaddingValues(
-                            start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        itemsIndexed(uiState.movies) { index, movie ->
-                            if (index >= uiState.movies.size - 4 &&
-                                !uiState.isLoadingMore && !uiState.isEndReached
+                    .fillMaxSize()
+                    .padding(top = paddingValues.calculateTopPadding())
+                    .background(BackgroundDark)
+            ) {
+                // ── Search Bar ──────────────────────────────────────────────
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = {
+                        query = it
+                        viewModel.searchMovies(it)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    placeholder = { Text("Search movies...", color = TextSecondary) },
+                    leadingIcon = {
+                        Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary)
+                    },
+                    trailingIcon = {
+                        if (query.isNotEmpty()){
+                            IconButton(
+                                onClick = {
+                                    query = ""
+                                    viewModel.searchMovies("")
+                                }
                             ) {
-                                LaunchedEffect(uiState.movies.size) {
-                                    viewModel.loadNextPage()
+                                Icon(Icons.Default.Close, contentDescription = null, tint = TextSecondary)
+                            }
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = CardDark,
+                        unfocusedContainerColor = CardDark,
+                        focusedBorderColor = AccentRed,
+                        unfocusedBorderColor = Color.Transparent,
+                        cursorColor = AccentRed,
+                        focusedTextColor = TextPrimary,
+                        unfocusedTextColor = TextPrimary
+                    )
+                )
+
+                // ── Results or Genre Categories ────────────────────────────
+                if (query.isEmpty()) {
+                    GenreCategoryContent(
+                        genres = genreList,
+                        onGenreClick = { genre ->
+                            navController.navigate(Routes.GenreMoviesScreen(genre.id, genre.name))
+                        }
+                    )
+                } else {
+                    // ── Search Results ──────────────────────────────────────
+                    if (uiState.isLoading) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = AccentRed)
+                        }
+                    } else if (uiState.error != null) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(text = "Error: ${uiState.error}", color = Color.Red)
+                        }
+                    } else if (uiState.movies.isEmpty()) {
+                        EmptySearchState(false)
+                    } else {
+                        LazyVerticalGrid(
+                            state = gridState,
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(
+                                start = 16.dp, end = 16.dp, top = 8.dp, bottom = 100.dp
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            itemsIndexed(uiState.movies) { index, movie ->
+                                if (index >= uiState.movies.size - 4 &&
+                                    !uiState.isLoadingMore && !uiState.isEndReached
+                                ) {
+                                    LaunchedEffect(uiState.movies.size) {
+                                        viewModel.loadNextPage()
+                                    }
+                                }
+                                MovieSearchCard(movie = movie) {
+                                    navController.navigate(Routes.MovieDetailsScreen(movie.id))
                                 }
                             }
-                            MovieSearchCard(movie = movie) {
-                                navController.navigate(Routes.MovieDetailsScreen(movie.id))
-                            }
-                        }
 
-                        if (uiState.isLoadingMore) {
-                            item(span = { GridItemSpan(2) }) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(
-                                        color = AccentRed,
-                                        modifier = Modifier.size(32.dp)
-                                    )
+                            if (uiState.isLoadingMore) {
+                                item(span = { GridItemSpan(2) }) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            color = AccentRed,
+                                            modifier = Modifier.size(32.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
+            }
+            
+            // Floating Bottom NavBar
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+            ) {
+                BottomNavBar(navController = navController)
             }
         }
     }
