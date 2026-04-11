@@ -32,6 +32,7 @@ import com.droidmaster.moviereviewapp.features.watchlist.WatchlistUiState
 import com.droidmaster.moviereviewapp.features.watchlist.WatchlistViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.components.BottomNavBar
+import com.droidmaster.moviereviewapp.ui.components.ExitAppHandler
 import com.droidmaster.moviereviewapp.ui.theme.*
 
 @Composable
@@ -44,6 +45,9 @@ fun FavouriteScreen(
     val authState by authViewModel.authState.collectAsState()
     val isLoggedIn = authState is AuthState.Success
     val uiState by watchlistViewModel.uiState.collectAsState()
+
+    // Intercept back press on this bottom-nav screen and show exit dialog
+    ExitAppHandler()
 
     Scaffold(
         bottomBar = { BottomNavBar(navController = navController) },
@@ -183,7 +187,6 @@ private fun WatchlistCard(
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Poster
         Box(
             modifier = Modifier
                 .width(75.dp)
@@ -210,7 +213,6 @@ private fun WatchlistCard(
 
         Spacer(modifier = Modifier.width(14.dp))
 
-        // Info
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = movie.title,
@@ -227,20 +229,11 @@ private fun WatchlistCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 if (movie.releaseDate.length >= 4) {
-                    Text(
-                        text = movie.releaseDate.take(4),
-                        color = TextSecondary,
-                        fontSize = 12.sp
-                    )
+                    Text(text = movie.releaseDate.take(4), color = TextSecondary, fontSize = 12.sp)
                 }
                 if (movie.voteAverage > 0) {
                     Text("•", color = TextSecondary, fontSize = 12.sp)
-                    Icon(
-                        Icons.Default.Star,
-                        contentDescription = null,
-                        tint = StarGold,
-                        modifier = Modifier.size(12.dp)
-                    )
+                    Icon(Icons.Default.Star, contentDescription = null, tint = StarGold, modifier = Modifier.size(12.dp))
                     Text(
                         text = String.format("%.1f", movie.voteAverage),
                         color = StarGold,
@@ -264,7 +257,6 @@ private fun WatchlistCard(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        // Delete button
         IconButton(
             onClick = { showDeleteDialog = true },
             modifier = Modifier
@@ -288,27 +280,11 @@ private fun EmptyWatchlistState() {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(40.dp)
         ) {
-            Icon(
-                Icons.Default.Bookmark,
-                contentDescription = null,
-                tint = TextSecondary.copy(alpha = 0.2f),
-                modifier = Modifier.size(100.dp)
-            )
+            Icon(Icons.Default.Bookmark, contentDescription = null, tint = TextSecondary.copy(alpha = 0.2f), modifier = Modifier.size(100.dp))
             Spacer(modifier = Modifier.height(20.dp))
-            Text(
-                text = "Your Watchlist is Empty",
-                color = TextPrimary,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
+            Text(text = "Your Watchlist is Empty", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Start adding movies you want to watch and they'll appear here.",
-                color = TextSecondary,
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                lineHeight = 20.sp
-            )
+            Text(text = "Start adding movies you want to watch and they'll appear here.", color = TextSecondary, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
         }
     }
 }
@@ -320,27 +296,11 @@ private fun NotLoggedInState(onLoginClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(40.dp)
         ) {
-            Icon(
-                Icons.Default.Bookmark,
-                contentDescription = null,
-                tint = TextSecondary.copy(alpha = 0.2f),
-                modifier = Modifier.size(100.dp)
-            )
+            Icon(Icons.Default.Bookmark, contentDescription = null, tint = TextSecondary.copy(alpha = 0.2f), modifier = Modifier.size(100.dp))
             Spacer(modifier = Modifier.height(20.dp))
-            Text(
-                text = "Sign In to Save Movies",
-                color = TextPrimary,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
+            Text(text = "Sign In to Save Movies", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Create an account to build your watchlist and never miss a great movie.",
-                color = TextSecondary,
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                lineHeight = 20.sp
-            )
+            Text(text = "Create an account to build your watchlist and never miss a great movie.", color = TextSecondary, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 20.sp)
             Spacer(modifier = Modifier.height(32.dp))
             Button(
                 onClick = onLoginClick,
