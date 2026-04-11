@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.droidmaster.moviereviewapp.R
 import com.droidmaster.moviereviewapp.features.auth.AuthState
 import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
+import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 
 private val BackgroundColor   = Color(0xFF0D0D0D)
 private val SurfaceColor      = Color(0xFF1A1A1A)
@@ -104,17 +105,6 @@ fun SignUpScreen(
         ) {
             Spacer(modifier = Modifier.height(64.dp))
 
-            Box(
-                modifier = Modifier
-                    .size(72.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(PrimaryRed),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("🎬", fontSize = 32.sp)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
                 text = "CREATE ACCOUNT",
@@ -272,7 +262,7 @@ fun SignUpScreen(
                 modifier = Modifier.fillMaxWidth().height(54.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryRed,
+                    containerColor = AccentRed,
                     disabledContainerColor = SurfaceColor
                 ),
                 enabled = canSubmit && !isLoading
