@@ -68,7 +68,7 @@ fun BottomNavBar(navController: NavController) {
                 )
                 .clip(RoundedCornerShape(32.dp))
                 .background(
-                    color = Color.Transparent // "no coloer" in the back of nav bar
+                    color = Color(0x991A1A1A) // Glass effect: semi-transparent (~60% alpha)
                 )
                 .border(
                     width = 1.dp,
