@@ -7,9 +7,9 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@drawable/cinevaultlogo"
+        android:icon="@drawable/cinebrainlogo1"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/cinevaultlogo"
+        android:roundIcon="@drawable/cinebrainlogo1"
         android:supportsRtl="true"
         android:theme="@style/Theme.MovieReviewApp">
         <activity

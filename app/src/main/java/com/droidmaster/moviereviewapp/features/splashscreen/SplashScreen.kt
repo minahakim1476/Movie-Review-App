@@ -70,7 +70,7 @@ fun SplashScreen(
         ) {
 
             Image(
-                painter = painterResource(id = R.drawable.cinevaultlogo),
+                painter = painterResource(id = R.drawable.cinebrainlogo1),
                 contentDescription = "App Logo",
                 modifier = Modifier
                     .size(180.dp)
