@@ -25,6 +25,7 @@ import com.droidmaster.moviereviewapp.features.home.ui.HomeScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.ReviewsViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.MovieDetailsScreen
+import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.DisplayImages
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.ReviewsScreen
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.WriteReviewScreen
 import com.droidmaster.moviereviewapp.features.onboarding.OnBoardingScreen1
@@ -144,7 +145,7 @@ fun AppNavigation(
         composable<Routes.HomeScreen>(
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None }
-        ){
+        ) {
             HomeScreen(homeViewModel, navController, authViewModel)
         }
 
@@ -233,6 +234,11 @@ fun AppNavigation(
                 navController = navController,
                 viewModel = genreMoviesViewModel
             )
+        }
+
+        composable<Routes.DisplayImages> { backStackEntry ->
+            val route = backStackEntry.toRoute<Routes.DisplayImages>()
+            DisplayImages(route.imagesPath, route.initialIndex, navController)
         }
     }
 }

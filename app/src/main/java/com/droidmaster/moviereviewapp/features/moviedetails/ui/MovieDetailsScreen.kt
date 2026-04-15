@@ -3,7 +3,18 @@ package com.droidmaster.moviereviewapp.features.moviedetails.ui
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -16,8 +27,19 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,10 +53,13 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
+import com.droidmaster.moviereviewapp.features.auth.AuthState
+import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.MovieDetailsViewModel
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.RecommendationCard
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.ReviewCard
 import com.droidmaster.moviereviewapp.features.moviedetails.ui.components.SectionLabel
+import com.droidmaster.moviereviewapp.features.watchlist.WatchlistViewModel
 import com.droidmaster.moviereviewapp.navigation.Routes
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
@@ -42,9 +67,6 @@ import com.droidmaster.moviereviewapp.ui.theme.CardDark
 import com.droidmaster.moviereviewapp.ui.theme.StarGold
 import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
 import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
-import com.droidmaster.moviereviewapp.features.watchlist.WatchlistViewModel
-import com.droidmaster.moviereviewapp.features.auth.AuthViewModel
-import com.droidmaster.moviereviewapp.features.auth.AuthState
 
 
 @Composable
@@ -59,7 +81,8 @@ fun MovieDetailsScreen(
     val authState by authViewModel.authState.collectAsState()
     val isLoggedIn = authState is AuthState.Success
     val watchlistIds by watchlistViewModel.watchlistIds.collectAsState()
-    var isWishlisted = watchlistIds.contains(movieId)   // ← replaces the old remember { mutableStateOf(false) }
+    var isWishlisted =
+        watchlistIds.contains(movieId)   // ← replaces the old remember { mutableStateOf(false) }
     val context = LocalContext.current
     var backButtonEnabled by remember { mutableStateOf(true) }
 
@@ -73,9 +96,12 @@ fun MovieDetailsScreen(
 
         // ── Hero + Poster ─────────────────────────────────────────
         item {
-            Box(modifier = Modifier.fillMaxWidth().height(420.dp)) {
+            Box(modifier = Modifier
+                .fillMaxWidth()
+                .height(420.dp)) {
 
-                val backdropPath = (uiState.images as? Resource.Success)?.data?.firstOrNull()?.file_path
+                val backdropPath =
+                    (uiState.images as? Resource.Success)?.data?.firstOrNull()?.file_path
                 AsyncImage(
                     model = "https://image.tmdb.org/t/p/w780$backdropPath",
                     contentDescription = null,
@@ -106,8 +132,10 @@ fun MovieDetailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
-                        onClick = { navController.popBackStack() ; backButtonEnabled = false },
-                        modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape),
+                        onClick = { navController.popBackStack(); backButtonEnabled = false },
+                        modifier = Modifier
+                            .size(38.dp)
+                            .background(Color(0x44000000), CircleShape),
                         enabled = backButtonEnabled
 
                     ) {
@@ -120,14 +148,19 @@ fun MovieDetailsScreen(
                                 movie?.let {
                                     val sendIntent: Intent = Intent().apply {
                                         action = Intent.ACTION_SEND
-                                        putExtra(Intent.EXTRA_TEXT, "Check out this movie: ${it.title}\nhttps://www.themoviedb.org/movie/${it.id}")
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            "Check out this movie: ${it.title}\nhttps://www.themoviedb.org/movie/${it.id}"
+                                        )
                                         type = "text/plain"
                                     }
                                     val shareIntent = Intent.createChooser(sendIntent, null)
                                     context.startActivity(shareIntent)
                                 }
                             },
-                            modifier = Modifier.size(38.dp).background(Color(0x44000000), CircleShape)
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(Color(0x44000000), CircleShape)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, tint = TextPrimary)
                         }
@@ -155,7 +188,11 @@ fun MovieDetailsScreen(
                     val movie = (uiState.movie as? Resource.Success)?.data
                     Column(modifier = Modifier.padding(bottom = 4.dp)) {
                         Text(
-                            text = movie?.original_title?.uppercase() ?: "",
+                            text = if (movie?.original_language.equals(
+                                    "ar",
+                                    ignoreCase = true
+                                )
+                            ) movie?.original_title ?: "" else movie?.title ?: "",
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Black,
                             color = TextPrimary,
@@ -168,7 +205,12 @@ fun MovieDetailsScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Star, contentDescription = null, tint = StarGold, modifier = Modifier.size(13.dp))
+                                Icon(
+                                    Icons.Default.Star,
+                                    contentDescription = null,
+                                    tint = StarGold,
+                                    modifier = Modifier.size(13.dp)
+                                )
                                 Spacer(Modifier.width(3.dp))
                                 Text(
                                     text = String.format("%.1f", movie?.vote_average ?: 0f),
@@ -208,11 +250,17 @@ fun MovieDetailsScreen(
             ) {
                 Button(
                     onClick = { navController.navigate(Routes.WriteReviewScreen(movieId)) },
-                    modifier = Modifier.weight(1f).height(48.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
                     shape = RoundedCornerShape(14.dp)
                 ) {
-                    Icon(Icons.Default.RateReview, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        Icons.Default.RateReview,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
                     Spacer(Modifier.width(8.dp))
                     Text("Rate Now", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
@@ -225,7 +273,9 @@ fun MovieDetailsScreen(
                             }
                         }
                     },
-                    modifier = Modifier.size(48.dp).background(CardDark, RoundedCornerShape(14.dp))
+                    modifier = Modifier
+                        .size(48.dp)
+                        .background(CardDark, RoundedCornerShape(14.dp))
                 ) {
                     Icon(
                         imageVector = if (isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -295,7 +345,8 @@ fun MovieDetailsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(horizontal = 20.dp)
                     ) {
-                        items(imgs.take(8)) { backdrop ->
+                        //Remove the number of images I want to show
+                        items(imgs) { backdrop ->
                             AsyncImage(
                                 model = "https://image.tmdb.org/t/p/w500${backdrop.file_path}",
                                 contentDescription = null,
@@ -304,6 +355,14 @@ fun MovieDetailsScreen(
                                     .width(220.dp)
                                     .height(124.dp)
                                     .clip(RoundedCornerShape(12.dp))
+                                    .clickable(onClick = {
+                                        navController.navigate(
+                                            Routes.DisplayImages(
+                                                imgs.map { it.file_path },   // ✅ بدل objects
+                                                imgs.indexOf(backdrop)
+                                            )
+                                        )
+                                    })
                             )
                         }
                     }
@@ -329,7 +388,7 @@ fun MovieDetailsScreen(
                         contentPadding = PaddingValues(horizontal = 20.dp)
                     ) {
                         items(recs) { rec ->
-                            RecommendationCard(rec){
+                            RecommendationCard(rec) {
                                 navController.navigate(Routes.MovieDetailsScreen(id = it))
                             }
                         }
@@ -355,7 +414,13 @@ fun MovieDetailsScreen(
                         fontSize = 12.sp,
                         color = AccentRed,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable { navController.navigate(Routes.ReviewsScreen(movieId)) }
+                        modifier = Modifier.clickable {
+                            navController.navigate(
+                                Routes.ReviewsScreen(
+                                    movieId
+                                )
+                            )
+                        }
                     )
                 }
             }

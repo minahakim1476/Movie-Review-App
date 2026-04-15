@@ -95,7 +95,11 @@ fun MovieCard(movie: MovieDto, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(7.dp))
         Text(
-            text = movie.original_title,
+            text = if (movie.original_language.equals(
+                    "ar",
+                    ignoreCase = true
+                )
+            ) movie.original_title else movie.title,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = TextPrimary,

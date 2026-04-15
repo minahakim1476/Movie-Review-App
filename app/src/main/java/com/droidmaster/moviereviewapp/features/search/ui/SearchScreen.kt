@@ -445,7 +445,11 @@ fun MovieSearchCard(movie: MovieDto, onClick: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = movie.original_title,
+            text = if (movie.original_language.equals(
+                    "ar",
+                    ignoreCase = true
+                )
+            ) movie.original_title else movie.title,
             color = TextPrimary,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,

@@ -1,5 +1,8 @@
 package com.example.tmdbteset
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class Backdrop(
     val aspect_ratio: Double,
     val file_path: String,

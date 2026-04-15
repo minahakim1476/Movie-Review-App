@@ -180,7 +180,12 @@ fun HomeScreen(
                                         letterSpacing = 1.sp
                                     )
                                     Text(
-                                        if (userName.length > 15) "${userName.substring(0 , 15)}..." else userName,
+                                        if (userName.length > 15) "${
+                                            userName.substring(
+                                                0,
+                                                15
+                                            )
+                                        }..." else userName,
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.Black,
                                         color = TextPrimary,
@@ -220,7 +225,10 @@ fun HomeScreen(
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
                                         letterSpacing = 2.sp,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        modifier = Modifier.padding(
+                                            horizontal = 10.dp,
+                                            vertical = 4.dp
+                                        )
                                     )
                                 }
                                 Row(
@@ -271,7 +279,10 @@ fun HomeScreen(
                                         },
                                         colors = ButtonDefaults.buttonColors(containerColor = AccentRed),
                                         shape = RoundedCornerShape(12.dp),
-                                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                                        contentPadding = PaddingValues(
+                                            horizontal = 20.dp,
+                                            vertical = 10.dp
+                                        )
                                     ) {
                                         Icon(
                                             Icons.Default.PlayArrow,
@@ -279,7 +290,11 @@ fun HomeScreen(
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.width(6.dp))
-                                        Text("View Details", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        Text(
+                                            "View Details",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
                                     }
                                 }
                             }
