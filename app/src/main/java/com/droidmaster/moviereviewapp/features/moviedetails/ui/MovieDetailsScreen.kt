@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
@@ -48,8 +49,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
@@ -249,7 +252,11 @@ fun MovieDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
-                    onClick = { navController.navigate(Routes.WriteReviewScreen(movieId)) },
+                    onClick = {
+                        val movie = (uiState.movie as? Resource.Success)?.data
+                        val intent = Intent(Intent.ACTION_VIEW, "https://www.youtube.com/results?search_query=${movie?.title} Trailer".toUri())
+                        context.startActivity(intent)
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
@@ -257,12 +264,12 @@ fun MovieDetailsScreen(
                     shape = RoundedCornerShape(14.dp)
                 ) {
                     Icon(
-                        Icons.Default.RateReview,
+                        Icons.Default.PlayArrow,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Rate Now", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Watch Trailer", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
                 IconButton(
                     onClick = {
@@ -430,16 +437,5 @@ fun MovieDetailsScreen(
         }
 
         item { Spacer(Modifier.height(80.dp)) }
-    }
-}
-
-
-// ── Avatar URL helper ─────────────────────────────────────────────
-fun formatAvatarUrl(path: String?): String? {
-    if (path == null) return null
-    return if (path.startsWith("/https://") || path.startsWith("/http://")) {
-        path.removePrefix("/")
-    } else {
-        "https://image.tmdb.org/t/p/w185$path"
     }
 }
