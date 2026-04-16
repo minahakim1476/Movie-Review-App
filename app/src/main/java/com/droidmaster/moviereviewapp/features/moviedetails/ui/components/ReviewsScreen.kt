@@ -110,31 +110,31 @@ fun ReviewsScreen(
                         )
                     }
 
-                    item {
-                        Button(
-                            onClick = { navController.navigate(Routes.WriteReviewScreen(movieId)) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(52.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = CardDark),
-                            elevation = ButtonDefaults.buttonElevation(0.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = null,
-                                tint = AccentRed,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "Write a Review",
-                                color = TextPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
+//                    item {
+//                        Button(
+//                            onClick = { navController.navigate(Routes.WriteReviewScreen(movieId)) },
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .height(52.dp),
+//                            shape = RoundedCornerShape(14.dp),
+//                            colors = ButtonDefaults.buttonColors(containerColor = CardDark),
+//                            elevation = ButtonDefaults.buttonElevation(0.dp)
+//                        ) {
+//                            Icon(
+//                                imageVector = Icons.Default.Edit,
+//                                contentDescription = null,
+//                                tint = AccentRed,
+//                                modifier = Modifier.size(18.dp)
+//                            )
+//                            Spacer(modifier = Modifier.width(10.dp))
+//                            Text(
+//                                text = "Write a Review",
+//                                color = TextPrimary,
+//                                fontSize = 14.sp,
+//                                fontWeight = FontWeight.SemiBold
+//                            )
+//                        }
+//                    }
 
                     itemsIndexed(state.reviews) { index, review ->
                         // Pagination trigger
