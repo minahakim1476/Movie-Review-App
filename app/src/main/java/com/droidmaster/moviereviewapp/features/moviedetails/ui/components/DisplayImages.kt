@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -17,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,14 +30,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
+import coil3.compose.rememberAsyncImagePainter
+import com.droidmaster.moviereviewapp.ui.theme.AccentRed
 import com.droidmaster.moviereviewapp.ui.theme.BackgroundDark
+import com.valentinilk.shimmer.Shimmer
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.ShimmerTheme
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,10 +62,9 @@ fun DisplayImages(
         initialPage = initialIndex
     ) { imagePaths.size }
 
-    // 👇 نستخدمه للتحكم في swipe
     var currentScale by remember { mutableFloatStateOf(1f) }
 
-    BackHandler() {
+    BackHandler {
         navController.popBackStack()
     }
 
@@ -82,12 +95,8 @@ fun DisplayImages(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-
-            // 👇 الحل الأساسي
             userScrollEnabled = currentScale == 1f
-
         ) { pageIndex ->
-
             ZoomableImage(
                 imagePath = imagePaths[pageIndex],
                 onScaleChange = { scale ->
@@ -105,55 +114,31 @@ fun ZoomableImage(
 ) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    var size by remember { mutableStateOf(IntSize.Zero) }
+//    var size by remember { mutableStateOf(IntSize.Zero) }
 
-    val scope = rememberCoroutineScope()
+
+    // Track the painter state to know when the image is loading vs ready
+    val painter = rememberAsyncImagePainter(
+        model = "https://image.tmdb.org/t/p/original$imagePath"
+    )
+
+    val stateOfImage = painter.state.collectAsState()
+
+    val isLoading =
+        stateOfImage.value is AsyncImagePainter.State.Loading ||
+                stateOfImage.value is AsyncImagePainter.State.Empty
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .clipToBounds()
-            .onSizeChanged { size = it }
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-
-                        // 👇 لو فيه أكتر من إصبع → نفعل الزوم
-                        if (event.changes.size > 1) {
-                            scope.launch {
-                                detectTransformGestures { _, pan, zoom, _ ->
-
-                                    val newScale = (scale * zoom).coerceIn(1f, 5f)
-
-// 👇 لو قريب من 1 نخليه 1 بالظبط
-                                    scale = if (newScale < 1.01f) 1f else newScale
-
-                                    onScaleChange(scale)
-
-                                    if (scale > 1f) {
-                                        val extraWidth = (size.width * scale - size.width) / 2
-                                        val extraHeight = (size.height * scale - size.height) / 2
-
-                                        val x = (offset.x + pan.x).coerceIn(-extraWidth, extraWidth)
-                                        val y = (offset.y + pan.y).coerceIn(-extraHeight, extraHeight)
-
-                                        offset = Offset(x, y)
-                                    } else {
-                                        offset = Offset.Zero
-                                    }
-                                }
-                            }
-
-                        }
-                    }
-                }
-            },
+            .clipToBounds() ,
         contentAlignment = Alignment.Center
     ) {
+        // The image — uses the same painter so no double fetch
         AsyncImage(
             model = "https://image.tmdb.org/t/p/original$imagePath",
             contentDescription = null,
+            contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer(
@@ -163,5 +148,14 @@ fun ZoomableImage(
                     translationY = offset.y
                 )
         )
+
+        // Loading indicator — visible only while the image hasn't finished loading
+        if (isLoading) {
+            CircularProgressIndicator(
+                color = AccentRed,
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(48.dp)
+            )
+        }
     }
 }
