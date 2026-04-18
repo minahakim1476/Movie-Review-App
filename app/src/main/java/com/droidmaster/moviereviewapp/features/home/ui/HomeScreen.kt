@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,11 +47,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.droidmaster.moviereviewapp.core.network.utils.Resource
@@ -74,37 +82,40 @@ fun HomeScreen(
     val uiState = viewModel.uiState.collectAsState().value
     val heroMovie = (uiState.nowPlaying as? Resource.Success)?.data?.movieList?.firstOrNull()
     val context = LocalContext.current
-    val userName = authViewModel.currentUser?.displayName ?: "CineValut User"
+    val view = LocalView.current
+    val userName = authViewModel.currentUser?.displayName ?: "CineVault User"
 
-    // Refreshing state logic
     var isRefreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-
-    // Exit confirmation dialog state
     var showExitDialog by remember { mutableStateOf(false) }
 
-    // Handle back press to show confirmation dialog
-    BackHandler {
-        showExitDialog = true
+    // ── Draw the hero image behind the status bar ─────────────────────────────
+    SideEffect {
+        val window = (context as Activity).window
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.Transparent.toArgb()
+        WindowInsetsControllerCompat(window, view).isAppearanceLightStatusBars = false
     }
+
+    BackHandler { showExitDialog = true }
 
     if (showExitDialog) {
         AlertDialog(
             onDismissRequest = { showExitDialog = false },
-            title = { Text(text = "Exit App", color = TextPrimary, fontWeight = FontWeight.Bold) },
-            text = { Text(text = "Are you sure you want to exit the app?", color = TextSecondary) },
+            title = {
+                Text("Exit App", color = TextPrimary, fontWeight = FontWeight.Bold)
+            },
+            text = {
+                Text("Are you sure you want to exit the app?", color = TextSecondary)
+            },
             confirmButton = {
-                TextButton(
-                    onClick = { (context as? Activity)?.finish() }
-                ) {
-                    Text(text = "Yes", color = AccentRed, fontWeight = FontWeight.Bold)
+                TextButton(onClick = { (context as? Activity)?.finish() }) {
+                    Text("Yes", color = AccentRed, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = { showExitDialog = false }
-                ) {
-                    Text(text = "No", color = TextPrimary)
+                TextButton(onClick = { showExitDialog = false }) {
+                    Text("No", color = TextPrimary)
                 }
             },
             containerColor = CardDark,
@@ -113,8 +124,9 @@ fun HomeScreen(
     }
 
     Scaffold(
-        containerColor = BackgroundDark
-    ) { paddingValues ->
+        containerColor = BackgroundDark,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { _ ->
         Box(modifier = Modifier.fillMaxSize()) {
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
@@ -125,9 +137,7 @@ fun HomeScreen(
                         isRefreshing = false
                     }
                 },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = paddingValues.calculateTopPadding()),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.TopCenter
             ) {
                 LazyColumn(
@@ -136,144 +146,154 @@ fun HomeScreen(
                         .background(BackgroundDark)
                 ) {
 
-                    // ── Hero ──────────────────────────────────────────────────
+                    // ── Hero ─────────────────────────────────────────────────
                     item {
+                        // wrapContentHeight so the hero grows naturally with the title
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(480.dp)
+                                .wrapContentHeight()
                         ) {
+                            // Backdrop — fixed visual height behind the content
                             AsyncImage(
                                 model = "https://image.tmdb.org/t/p/w780${heroMovie?.backdrop_path}",
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors = listOf(
-                                                Color(0x55000000),
-                                                Color(0xCC0A0A0F),
-                                                BackgroundDark
-                                            )
-                                        )
-                                    )
-                            )
-
-                            // Top bar
-                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 48.dp)
-                                    .align(Alignment.TopStart),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(
-                                        "Welcome back",
-                                        fontSize = 12.sp,
-                                        color = TextSecondary,
-                                        letterSpacing = 1.sp
-                                    )
-                                    Text(
-                                        if (userName.length > 15) "${
-                                            userName.substring(
-                                                0,
-                                                15
-                                            )
-                                        }..." else userName,
-                                        fontSize = 20.sp,
-                                        fontWeight = FontWeight.Black,
-                                        color = TextPrimary,
-                                        letterSpacing = 2.sp
-                                    )
-                                }
-                                // Only Search Button
-                                IconButton(
-                                    onClick = { navController.navigate(Routes.SearchScreen) },
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
-                                ) {
-                                    Icon(
-                                        Icons.Default.Search,
-                                        contentDescription = null,
-                                        tint = TextPrimary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
+                                    .height(520.dp)
+                            )
 
-                            // Hero info
-                            Column(
+                            // Gradient scrim — same fixed height as the image
+                            Box(
                                 modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(horizontal = 20.dp, vertical = 24.dp)
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = AccentRed,
-                                    modifier = Modifier.padding(bottom = 10.dp)
-                                ) {
-                                    Text(
-                                        "FEATURED",
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White,
-                                        letterSpacing = 2.sp,
-                                        modifier = Modifier.padding(
-                                            horizontal = 10.dp,
-                                            vertical = 4.dp
+                                    .fillMaxWidth()
+                                    .height(520.dp)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colorStops = arrayOf(
+                                                0.0f to Color(0x22000000),
+                                                0.55f to Color(0xAA0A0A0F),
+                                                1.0f to BackgroundDark
+                                            )
                                         )
                                     )
-                                }
+                            )
+
+                            // All hero content in one column — top bar + hero info
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .wrapContentHeight()
+                            ) {
+                                // Top bar
                                 Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(bottom = 6.dp)
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .statusBarsPadding()
+                                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
-                                        Icons.Default.Star,
-                                        contentDescription = null,
-                                        tint = StarGold,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(
-                                        String.format("%.1f", heroMovie?.vote_average ?: 0f),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = StarGold
-                                    )
+                                    Column {
+                                        Text(
+                                            "Welcome back",
+                                            fontSize = 12.sp,
+                                            color = TextSecondary,
+                                            letterSpacing = 1.sp
+                                        )
+                                        Text(
+                                            if (userName.length > 15) "${userName.take(15)}…" else userName,
+                                            fontSize = 20.sp,
+                                            fontWeight = FontWeight.Black,
+                                            color = TextPrimary,
+                                            letterSpacing = 2.sp
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { navController.navigate(Routes.SearchScreen) },
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .background(Color(0x33FFFFFF), RoundedCornerShape(12.dp))
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Search,
+                                            contentDescription = null,
+                                            tint = TextPrimary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
-                                Text(
-                                    text = heroMovie?.title?.uppercase() ?: "",
-                                    fontSize = 28.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = TextPrimary,
-                                    letterSpacing = 1.sp,
-                                    lineHeight = 32.sp,
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-                                Text(
-                                    text = "${heroMovie?.release_date?.take(4) ?: ""}  •  ${
-                                        heroMovie?.original_language?.uppercase() ?: ""
-                                    }",
-                                    fontSize = 12.sp,
-                                    color = TextSecondary,
-                                    modifier = Modifier.padding(bottom = 16.dp)
-                                )
-                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+
+                                // Push hero info down to roughly where the image ends
+                                Spacer(Modifier.height(260.dp))
+
+                                // Hero info — sits on top of the gradient, title never truncates
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp, vertical = 24.dp)
+                                ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(6.dp),
+                                        color = AccentRed,
+                                        modifier = Modifier.padding(bottom = 10.dp)
+                                    ) {
+                                        Text(
+                                            "FEATURED",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            letterSpacing = 2.sp,
+                                            modifier = Modifier.padding(
+                                                horizontal = 10.dp,
+                                                vertical = 4.dp
+                                            )
+                                        )
+                                    }
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(bottom = 6.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Star,
+                                            contentDescription = null,
+                                            tint = StarGold,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            String.format("%.1f", heroMovie?.vote_average ?: 0f),
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = StarGold
+                                        )
+                                    }
+
+                                    // Full title — no maxLines, no fixed height, wraps freely
+                                    Text(
+                                        text = heroMovie?.title?.uppercase() ?: "",
+                                        fontSize = 28.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = TextPrimary,
+                                        letterSpacing = 1.sp,
+                                        lineHeight = 32.sp,
+                                        modifier = Modifier.padding(bottom = 8.dp)
+                                    )
+
+                                    Text(
+                                        text = "${heroMovie?.release_date?.take(4) ?: ""}  •  ${
+                                            heroMovie?.original_language?.uppercase() ?: ""
+                                        }",
+                                        fontSize = 12.sp,
+                                        color = TextSecondary,
+                                        modifier = Modifier.padding(bottom = 16.dp)
+                                    )
                                     Button(
                                         onClick = {
                                             heroMovie?.let {
                                                 navController.navigate(
-                                                    Routes.MovieDetailsScreen(
-                                                        it.id
-                                                    )
+                                                    Routes.MovieDetailsScreen(it.id)
                                                 )
                                             }
                                         },
@@ -301,7 +321,7 @@ fun HomeScreen(
                         }
                     }
 
-                    // ── Sections ──────────────────────────────────────────────
+                    // ── Sections ─────────────────────────────────────────────
                     item {
                         MovieSection(
                             title = "NOW PLAYING",
@@ -339,11 +359,8 @@ fun HomeScreen(
                 }
             }
 
-            // Floating Bottom NavBar
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-            ) {
+            // Floating bottom nav bar
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
                 BottomNavBar(navController = navController)
             }
         }

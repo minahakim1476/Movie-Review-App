@@ -32,80 +32,70 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.droidmaster.moviereviewapp.data.dto.MovieDto
 import com.droidmaster.moviereviewapp.ui.theme.AccentRed
+import com.droidmaster.moviereviewapp.ui.theme.CardDark
+import com.droidmaster.moviereviewapp.ui.theme.StarGold
 import com.droidmaster.moviereviewapp.ui.theme.TextPrimary
 import com.droidmaster.moviereviewapp.ui.theme.TextSecondary
 
 
 @Composable
-fun MovieCard(movie: MovieDto, onClick: () -> Unit) {
+private fun MovieCard(
+    movie: MovieDto,
+    onClick: () -> Unit,
+) {
     Column(
         modifier = Modifier
-            .width(130.dp)
-            .clickable { onClick() }
+            .width(CARD_WIDTH)
+            .clickable(onClick = onClick)
     ) {
+        // Poster
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(185.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .width(CARD_WIDTH)
+                .height(POSTER_HEIGHT)
+                .clip(RoundedCornerShape(12.dp))
+                .background(CardDark)
         ) {
             AsyncImage(
-                model = "https://image.tmdb.org/t/p/w342${movie.poster_path}",   // ← snake_case
+                model = "https://image.tmdb.org/t/p/w342${movie.poster_path}",
                 contentDescription = movie.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xCC000000)),
-                            startY = 80f
-                        )
-                    )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        // Rating
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(bottom = 4.dp)
+        ) {
+            Icon(
+                Icons.Default.Star,
+                contentDescription = null,
+                tint = StarGold,
+                modifier = Modifier.size(11.dp)
             )
-            // Rating badge
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = AccentRed,
-                modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Star, contentDescription = null, tint = Color.White, modifier = Modifier.size(9.dp))
-                    Spacer(Modifier.width(3.dp))
-                    Text(
-                        text = String.format("%.1f", movie.vote_average),   // ← snake_case
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-            }
-            // Year
+            Spacer(Modifier.width(3.dp))
             Text(
-                text = movie.release_date.take(4),                          // ← snake_case
-                fontSize = 10.sp,
-                color = TextSecondary,
-                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp)
+                String.format("%.1f", movie.vote_average),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = StarGold
             )
         }
-        Spacer(Modifier.height(7.dp))
+
+        // Fixed-height title — always 2 lines, never expands, never pushes neighbours
         Text(
-            text = if (movie.original_language.equals(
-                    "ar",
-                    ignoreCase = true
-                )
-            ) movie.original_title else movie.title,
+            text = movie.title,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = TextPrimary,
+            lineHeight = 17.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            lineHeight = 16.sp
+            modifier = Modifier.height(TITLE_HEIGHT)
         )
     }
 }

@@ -199,7 +199,7 @@ fun ProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         StatCard(icon = Icons.Outlined.FavoriteBorder, iconTint = AccentRed, count = watchlistCount.toString(), label = "Watchlist", modifier = Modifier.weight(1f))
-                        StatCard(icon = Icons.Outlined.ChatBubbleOutline, iconTint = AccentRed, count = userProfile.reviewsCount.toString(), label = "Reviews", modifier = Modifier.weight(1f))
+//                        StatCard(icon = Icons.Outlined.ChatBubbleOutline, iconTint = AccentRed, count = userProfile.reviewsCount.toString(), label = "Reviews", modifier = Modifier.weight(1f))
                     }
 
                     Spacer(modifier = Modifier.height(32.dp))
