@@ -373,7 +373,7 @@ fun MovieDetailsScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(horizontal = 20.dp)
                     ) {
-                        items(imgs.take(8)) { backdrop ->
+                        items(imgs) { backdrop ->
                             AsyncImage(
                                 model = "https://image.tmdb.org/t/p/w500${backdrop.file_path}",
                                 contentDescription = null,
