@@ -126,30 +126,10 @@ google-services.json
 
 6. Run the application.
 
----
-
-## 📸 Screenshots
-
-> Add screenshots here
-
-| Home | Details | Watchlist | Profile |
-|------|----------|-----------|---------|
-| Screenshot | Screenshot | Screenshot | Screenshot |
 
 ---
 
-## 🔮 Future Improvements
 
-- Offline support using Room Database
-- Push Notifications
-- Dark Mode improvements
-- Favorite Genres
-- Social Login (Google)
-- Movie Trailers
-- Pagination
-- Unit & UI Testing
-
----
 
 ## 📚 What I Learned
 
