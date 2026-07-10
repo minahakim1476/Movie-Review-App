@@ -164,18 +164,4 @@ During this project, I gained hands-on experience with:
 - Managing asynchronous operations
 - Writing clean and maintainable Kotlin code
 
----
 
-## 👨‍💻 Author
-
-**Mina Hakim**
-
-GitHub: https://github.com/minahakim1476
-
-LinkedIn: *(Add your LinkedIn profile here)*
-
----
-
-## 📄 License
-
-This project is intended for educational and portfolio purposes.
